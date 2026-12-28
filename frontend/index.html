@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predicția Întârzierii Trenurilor – Platformă AI România</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🚆</div>
+        <div>
+          <h1>Predicția Întârzierii Trenurilor</h1>
+          <p class="brand-sub">Platformă AI / Machine Learning • Rețeaua Feroviară România</p>
+        </div>
+      </div>
+      <div class="header-badges" id="headerBadges">
+        <span class="pill pill-info">Încărcare metrici ML...</span>
+      </div>
+    </div>
+    <nav class="nav-bar">
+      <div class="container nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="passengers">🎫 Pasageri &amp; Predicție</button>
+        <button class="tab-btn" data-tab="operators">📊 Operatori &amp; Model ML</button>
+        <button class="tab-btn" data-tab="alerts">🔔 Alerte &amp; Notificări <span class="badge-count hidden" id="unreadBadge">0</span></button>
+        <button class="tab-btn" data-tab="liveapi">🌐 Flux Live API (M2)</button>
+        <button class="tab-btn" data-tab="feedback">⭐ Feedback GDPR (T)</button>
+        <a class="tab-link" href="/docs" target="_blank" rel="noopener">📄 OpenAPI /docs</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="disclaimer-strip">
+    <div class="container">
+      <strong>Notă academică:</strong> Proiect studențesc (UNSTPB) – estimările sunt generate de un model Machine Learning pe baza datelor publice și meteo, <u>nu</u> reprezintă date oficiale CFR Călători sau ARF.
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- TAB 1: PASAGERI & PREDICTIE -->
+    <section id="tab-passengers" class="tab-panel active">
+      <div class="card search-card">
+        <div class="card-header">
+          <div>
+            <h2>Caută trenul și estimează întârzierea înainte de plecare</h2>
+            <p class="muted">Selectează gara de plecare, destinația sau numărul trenului (ex. IR 1661, IC 531, R 3001).</p>
+          </div>
+          <div class="scenario-picker">
+            <label for="scenarioSelect">Scenariu meteo:</label>
+            <select id="scenarioSelect">
+              <option value="normal">Live / Normal (API Open-Meteo)</option>
+              <option value="ploaie_torentiala">Simulare: Ploaie torențială</option>
+              <option value="viscol_iarna">Simulare: Viscol &amp; ninsoare</option>
+              <option value="canicula">Simulare: Caniculă extremă (&gt;35°C)</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-grid">
+          <div class="field">
+            <label for="originSelect">Gară plecare</label>
+            <select id="originSelect"><option value="">Toate gările</option></select>
+          </div>
+          <div class="field">
+            <label for="destSelect">Gară destinație</label>
+            <select id="destSelect"><option value="">Toate gările</option></select>
+          </div>
+          <div class="field">
+            <label for="trainTypeSelect">Rang tren</label>
+            <select id="trainTypeSelect">
+              <option value="">Toate (IC, IR, RE, R)</option>
+              <option value="IC">InterCity (IC)</option>
+              <option value="IR">InterRegio (IR)</option>
+              <option value="RE">Regio Express (RE)</option>
+              <option value="R">Regio (R)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="searchInput">Căutare rapidă</label>
+            <input id="searchInput" type="text" placeholder="Ex: IR 1661, Brașov, Softrans..." />
+          </div>
+          <div class="field">
+            <label for="travelDateInput">Data călătoriei</label>
+            <input id="travelDateInput" type="date" />
+          </div>
+          <div class="field field-action">
+            <button class="btn btn-primary" id="btnSearchTrains">Caută trenuri</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="card">
+          <div class="card-header">
+            <h3>Trenuri disponibile (<span id="trainCount">0</span>)</h3>
+            <span class="muted small">Click pe un tren pentru predicția AI</span>
+          </div>
+          <div id="trainsList" class="trains-list"></div>
+        </div>
+
+        <div class="card prediction-panel" id="predictionPanel">
+          <div class="empty-state">
+            <div class="empty-icon">🧭</div>
+            <h3>Selectează un tren din listă</h3>
+            <p class="muted">Vei vedea durata estimată a întârzierii, intervalul de încredere, condițiile meteo live și factorii explicabili ai modelului ML.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OPERATORI & MODEL ML -->
+    <section id="tab-operators" class="tab-panel">
+      <div class="kpi-grid" id="operatorKpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Comparație Modele ML (Activitățile H–J)</h3>
+              <p class="muted small">Eroare medie absolută (MAE, minute) pe setul de test – țintă &lt; 5 min</p>
+            </div>
+          </div>
+          <div id="mlComparisonChart" class="chart-box"></div>
+          <div id="mlBenchmarkTable" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Analiza Pareto a Erorilor pe Rute (Activitatea J)</h3>
+              <p class="muted small">Identificarea rutelor care generează ponderea majoritară a erorilor absolute</p>
+            </div>
+          </div>
+          <div id="paretoRoutesChart" class="chart-box"></div>
+          <div id="weatherErrorsBox" class="mini-grid"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Managementul Fluxului de Călători în Gări (Operatori Feroviari)</h3>
+            <p class="muted small">Indice estimat de congestie pe peroane și recomandări operaționale în timp real</p>
+          </div>
+        </div>
+        <div id="stationsFlowTable" class="table-wrap"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Top rute cu întârzieri istorice</h3></div>
+          <div id="routesDelayTable" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Performanță pe operatori &amp; profil orar</h3></div>
+          <div id="hourlyChart" class="chart-box"></div>
+          <div id="operatorsCompTable" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ALERTE & NOTIFICARI -->
+    <section id="tab-alerts" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Abonează-te la alerte automate (Activitatea O)</h3>
+              <p class="muted small">Primești notificare automată când estimarea ML depășește pragul setat.</p>
+            </div>
+          </div>
+          <form id="alertForm" class="stack-form">
+            <div class="field">
+              <label for="alertTrainSelect">Alege trenul</label>
+              <select id="alertTrainSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="alertThreshold">Prag întârziere (minute)</label>
+              <input id="alertThreshold" type="number" min="1" max="120" value="8" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Activează alertă</button>
+          </form>
+
+          <hr class="divider" />
+          <h4>Abonamente active</h4>
+          <div id="subscriptionsList" class="subs-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Centru notificări &amp; Simulator demo</h3>
+              <p class="muted small">Verifică alertele pe vremea live sau simulează o avertizare meteo severă.</p>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" data-eval-scenario="normal">▶ Verifică live</button>
+            <button class="btn btn-warning" data-eval-scenario="ploaie_torentiala">🌧 Simulează ploaie</button>
+            <button class="btn btn-danger" data-eval-scenario="viscol_iarna">❄️ Simulează viscol</button>
+            <button class="btn btn-ghost" id="btnMarkRead">✓ Marchează citite</button>
+          </div>
+          <div id="alertsEvalBanner" class="status-banner hidden"></div>
+          <div id="notificationsList" class="notifs-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FLUX LIVE API (M2) -->
+    <section id="tab-liveapi" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Validare Flux Date Live – Milestone M2 (≥ 2 Surse Publice Deschise)</h2>
+            <p class="muted">Strat adapter cu retry automat, timeout guard, validare schemă JSON și cache local SQLite (mitigare Risc R6).</p>
+          </div>
+          <div class="action-row">
+            <select id="apiStationSelect"></select>
+            <button class="btn btn-primary" id="btnValidateLive">🔄 Validează flux live</button>
+            <button class="btn btn-warning" id="btnSimulateTimeout">⚡ Simulează timeout (Test R6)</button>
+          </div>
+        </div>
+        <div id="liveApiResult"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FEEDBACK GDPR (T) -->
+    <section id="tab-feedback" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Chestionar Anonim de Evaluare (GDPR – Activitatea T)</h3>
+              <p class="muted small">Nu colectăm nume, e-mail sau adresă IP. Ținta proiectului: rating tehnic ≥ 4.0 / 5.</p>
+            </div>
+          </div>
+          <form id="feedbackForm" class="stack-form">
+            <div class="field">
+              <label for="fbProfile">Profil utilizator</label>
+              <select id="fbProfile">
+                <option value="student">Student</option>
+                <option value="navetist">Navetist feroviar</option>
+                <option value="turist">Turist / Călător ocazional</option>
+                <option value="operator">Reprezentant operator / Profesor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fbOverall">Performanță tehnică generală (1–5): <strong id="valOverall">5</strong>/5</label>
+              <input id="fbOverall" type="range" min="1" max="5" value="5" />
+            </div>
+            <div class="field">
+              <label for="fbAccuracy">Acuratețe &amp; utilitate estimări (1–5): <strong id="valAccuracy">5</strong>/5</label>
+              <input id="fbAccuracy" type="range" min="1" max="5" value="5" />
+            </div>
+            <div class="field">
+              <label for="fbUsability">Ușurință utilizare &amp; design (1–5): <strong id="valUsability">5</strong>/5</label>
+              <input id="fbUsability" type="range" min="1" max="5" value="5" />
+            </div>
+            <div class="field">
+              <label for="fbComment">Sugestii / observații (opțional, anonim)</label>
+              <textarea id="fbComment" rows="3" maxlength="400" placeholder="Ce ți-a plăcut sau ce ar putea fi îmbunătățit?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Trimite evaluarea anonimă</button>
+          </form>
+          <div id="fbStatusMsg" class="status-banner hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Rezultate Testare Utilizatori (Milestone M5)</h3></div>
+          <div id="feedbackSummaryBox"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Predicția Întârzierii Trenurilor</strong> • Proiect academic UNSTPB<br />
+        <span class="muted small">Echipa: Șova Ioan-Rareș (RU1) • Cosmulete Ion-Cosmin (RU2) • Babencu Cristian (RU3) • Constantin Calin (RU4)</span>
+      </div>
+      <div class="muted small">
+        Date publice: Open-Meteo &amp; data.gov.ro • Chestionar anonim GDPR
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING CHATBOT WIDGET (Activitatea P) -->
+  <div class="chatbot-wrapper">
+    <button class="chatbot-fab" id="chatbotToggle" title="Asistent AI Trenuri">💬 Asistent AI</button>
+    <div class="chatbot-box hidden" id="chatbotBox">
+      <div class="chatbot-header">
+        <div>
+          <strong>🤖 Asistent Feroviar AI</strong>
+          <div class="small" style="opacity:0.85">Predicții, rute, meteo &amp; alerte</div>
+        </div>
+        <button class="icon-btn" id="chatbotClose" aria-label="Închide">✕</button>
+      </div>
+      <div class="chatbot-messages" id="chatbotMessages"></div>
+      <div class="chatbot-suggestions" id="chatbotSuggestions"></div>
+      <form class="chatbot-input-row" id="chatbotForm">
+        <input id="chatbotInput" type="text" placeholder="Întreabă ex: Cât întârzie IR 1661?" autocomplete="off" />
+        <button type="submit" class="btn btn-primary btn-sm">Trimite</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/charts.js"></script>
+  <script src="/static/chatbot.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

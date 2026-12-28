@@ -1,0 +1,13 @@
+services:
+  rail-delay-app:
+    build: .
+    container_name: predictie-intarziere-trenuri
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    restart: unless-stopped
