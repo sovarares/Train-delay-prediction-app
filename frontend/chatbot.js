@@ -1,4 +1,4 @@
-/* Activitatea P – Widget Chatbot conversațional conectat la /api/chat */
+/* Widget conversațional conectat la /api/chat */
 
 (function initChatbot() {
   const toggleBtn = document.getElementById("chatbotToggle");
@@ -62,12 +62,12 @@
       initialized = true;
       appendMessage(
         "bot",
-        "Salut! Sunt asistentul AI pentru trenurile din România. Întreabă-mă de un tren (ex. **IR 1661**), o rută (ex. **București Brașov**) sau despre acuratețea modelului."
+        "Salut! Întreabă-mă despre un tren (ex. **IR 1661**), o rută (ex. **București Brașov**) sau despre acuratețea modelului ML."
       );
       renderSuggestions([
         "Cât întârzie IR 1661?",
         "Trenuri București Brașov",
-        "Cât de precis e modelul AI?",
+        "Cât de precis e modelul ML?",
         "Cum setez o alertă?",
       ]);
     }

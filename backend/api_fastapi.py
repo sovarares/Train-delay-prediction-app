@@ -1,4 +1,4 @@
-"""Activitatea K – Backend API REST cu FastAPI și contracte OpenAPI (/docs, /openapi.json)."""
+"""API REST FastAPI pentru predicția întârzierilor feroviare și analiza operațională."""
 
 from typing import Any, Dict, Optional
 
@@ -30,33 +30,41 @@ from backend.core.ml_service import load_evaluation_report, predict_train_delay
 
 
 class PredictRequest(BaseModel):
-    train_number: str = Field(..., examples=["IR 1661"])
-    travel_date: Optional[str] = Field(None, examples=["2026-12-30"])
-    scenario: Optional[str] = Field("normal", examples=["normal", "ploaie_torentiala", "viscol_iarna", "canicula"])
-    weather_override: Optional[Dict[str, Any]] = None
+    train_number: str = Field(..., description="Codul trenului (ex. IR 1661)", examples=["IR 1661"])
+    travel_date: Optional[str] = Field(None, description="Data călătoriei (YYYY-MM-DD)", examples=["2026-12-30"])
+    scenario: Optional[str] = Field(
+        "normal",
+        description="Scenariu meteo: normal, ploaie_torentiala, viscol_iarna sau canicula",
+        examples=["normal"],
+    )
+    weather_override: Optional[Dict[str, Any]] = Field(None, description="Parametri meteo personalizați (opțional)")
 
 
 class SubscriptionRequest(BaseModel):
-    train_number: str = Field(..., examples=["IR 1661"])
-    threshold_minutes: float = Field(10.0, ge=1.0, le=120.0)
-    channel: str = Field("in_app")
-    label: Optional[str] = None
+    train_number: str = Field(..., description="Codul trenului monitorizat", examples=["IR 1661"])
+    threshold_minutes: float = Field(10.0, ge=1.0, le=120.0, description="Prag minim de întârziere în minute")
+    channel: str = Field("in_app", description="Canalul de notificare")
+    label: Optional[str] = Field(None, description="Etichetă opțională pentru abonament")
 
 
 class EvaluateAlertsRequest(BaseModel):
-    scenario: str = Field("normal", examples=["normal", "ploaie_torentiala", "viscol_iarna", "canicula"])
+    scenario: str = Field(
+        "normal",
+        description="Scenariu meteo folosit la verificarea alertelor",
+        examples=["normal", "ploaie_torentiala", "viscol_iarna", "canicula"],
+    )
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., examples=["Cât întârzie IR 1661?"])
+    message: str = Field(..., description="Întrebarea utilizatorului în limba română", examples=["Cât întârzie IR 1661?"])
 
 
 class FeedbackRequest(BaseModel):
-    rating_overall: int = Field(..., ge=1, le=5)
-    rating_accuracy: int = Field(..., ge=1, le=5)
-    rating_usability: int = Field(..., ge=1, le=5)
-    user_profile: str = Field("student")
-    comment: Optional[str] = Field(None, max_length=400)
+    rating_overall: int = Field(..., ge=1, le=5, description="Evaluare generală (1-5)")
+    rating_accuracy: int = Field(..., ge=1, le=5, description="Acuratețea percepută a estimărilor (1-5)")
+    rating_usability: int = Field(..., ge=1, le=5, description="Ușurință în utilizare (1-5)")
+    user_profile: str = Field("student", description="Profil utilizator: student, navetist, turist, operator")
+    comment: Optional[str] = Field(None, max_length=400, description="Observații opționale (anonime)")
 
 
 def create_app() -> FastAPI:
@@ -65,8 +73,8 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Predicția Întârzierii Trenurilor – API REST",
         description=(
-            "API REST și platformă ML pentru predicția întârzierilor feroviare din România "
-            "(proiect academic UNSTPB – contract OpenAPI 3.1)."
+            "API REST pentru estimarea întârzierilor feroviare în România folosind modele ML "
+            "și date publice deschise (Open-Meteo, data.gov.ro). Proiect studențesc UNSTPB."
         ),
         version=PROJECT_METADATA["version"],
     )
@@ -79,7 +87,12 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    @app.get("/api/health", tags=["Sistem"])
+    @app.get(
+        "/api/health",
+        tags=["Sistem"],
+        summary="Starea sistemului și metrici generale",
+        description="Returnează starea serverului, numărul de curse curate din SQLite și performanța modelului ML activ.",
+    )
     def api_health():
         hist = get_historical_stats()
         ml = load_evaluation_report()
@@ -93,25 +106,40 @@ def create_app() -> FastAPI:
             "ml_accuracy_pct": (ml.get("final_test_metrics") or {}).get("accuracy_within_5min_pct"),
         }
 
-    @app.get("/api/stations", tags=["Orar Feroviar"])
+    @app.get(
+        "/api/stations",
+        tags=["Orar Feroviar"],
+        summary="Lista gărilor feroviare",
+        description="Returnează catalogul gărilor din România, cu coordonate GPS, număr de peroane și flux estimat.",
+    )
     def api_stations():
         return {"stations": list_stations()}
 
-    @app.get("/api/trains", tags=["Orar Feroviar"])
+    @app.get(
+        "/api/trains",
+        tags=["Orar Feroviar"],
+        summary="Căutare trenuri după rută sau filtru",
+        description="Filtrează trenurile după gara de plecare, destinație, rang (IC, IR, RE, R) sau căutare liberă.",
+    )
     def api_trains(
-        origin: Optional[str] = Query(None),
-        destination: Optional[str] = Query(None),
-        q: Optional[str] = Query(None),
-        train_type: Optional[str] = Query(None),
+        origin: Optional[str] = Query(None, description="Codul sau numele gării de plecare"),
+        destination: Optional[str] = Query(None, description="Codul sau numele gării de destinație"),
+        q: Optional[str] = Query(None, description="Text de căutare (număr tren, oraș, operator)"),
+        train_type: Optional[str] = Query(None, description="Rangul trenului: IC, IR, RE sau R"),
     ):
         trains = list_trains(origin=origin, destination=destination, query=q, train_type=train_type)
         return {"count": len(trains), "trains": trains}
 
-    @app.get("/api/predict", tags=["Predicție ML"])
+    @app.get(
+        "/api/predict",
+        tags=["Predicție ML"],
+        summary="Estimare întârziere pentru un tren (GET)",
+        description="Calculează întârzierea estimată în minute, intervalul de încredere, vremea la plecare și factorii explicabili.",
+    )
     def api_predict_get(
         train_number: str = Query(..., description="Numărul trenului, ex. IR 1661"),
-        date: Optional[str] = Query(None, description="Data călătoriei YYYY-MM-DD"),
-        scenario: str = Query("normal", description="normal | ploaie_torentiala | viscol_iarna | canicula"),
+        date: Optional[str] = Query(None, description="Data călătoriei în format YYYY-MM-DD"),
+        scenario: str = Query("normal", description="Scenariu meteo: normal, ploaie_torentiala, viscol_iarna, canicula"),
     ):
         try:
             override = SIMULATION_PRESETS.get(scenario)
@@ -119,7 +147,12 @@ def create_app() -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
 
-    @app.post("/api/predict", tags=["Predicție ML"])
+    @app.post(
+        "/api/predict",
+        tags=["Predicție ML"],
+        summary="Estimare întârziere cu parametri avansați (POST)",
+        description="Calculează predicția ML acceptând un scenariu predefinit sau un set personalizat de parametri meteo.",
+    )
     def api_predict_post(body: PredictRequest):
         try:
             override = body.weather_override or SIMULATION_PRESETS.get(body.scenario or "normal")
@@ -127,18 +160,33 @@ def create_app() -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
 
-    @app.get("/api/external/validate", tags=["Flux Live API (M2)"])
+    @app.get(
+        "/api/external/validate",
+        tags=["Surse de Date Live"],
+        summary="Verificare conectivitate surse publice externe",
+        description="Testează conectivitatea, validarea JSON și mecanismele de fallback/cache pentru Open-Meteo, wttr.in și data.gov.ro.",
+    )
     def api_external_validate(
-        station: str = Query("BUC"),
-        simulate_timeout: bool = Query(False),
+        station: str = Query("BUC", description="Codul gării pentru interogarea meteo (ex. BUC, BV, IS)"),
+        simulate_timeout: bool = Query(False, description="Simulează indisponibilitatea API-urilor externe pentru testarea cache-ului"),
     ):
         return validate_live_data_flow(station_code=station, simulate_timeout=simulate_timeout)
 
-    @app.get("/api/alerts/subscriptions", tags=["Alerte & Notificări (O)"])
+    @app.get(
+        "/api/alerts/subscriptions",
+        tags=["Alerte"],
+        summary="Lista abonamentelor active de alerte",
+        description="Returnează toate trenurile monitorizate și pragurile de întârziere configurate.",
+    )
     def api_list_subs():
         return {"subscriptions": list_subscriptions()}
 
-    @app.post("/api/alerts/subscriptions", tags=["Alerte & Notificări (O)"])
+    @app.post(
+        "/api/alerts/subscriptions",
+        tags=["Alerte"],
+        summary="Creare abonament de alertă",
+        description="Înregistrează o alertă automată pentru un tren atunci când estimarea ML depășește pragul stabilit.",
+    )
     def api_create_sub(body: SubscriptionRequest):
         try:
             sub = create_subscription(
@@ -151,41 +199,81 @@ def create_app() -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
-    @app.delete("/api/alerts/subscriptions/{sub_id}", tags=["Alerte & Notificări (O)"])
+    @app.delete(
+        "/api/alerts/subscriptions/{sub_id}",
+        tags=["Alerte"],
+        summary="Ștergere abonament de alertă",
+        description="Elimină un abonament de alertă după identificatorul său.",
+    )
     def api_delete_sub(sub_id: int):
         ok = delete_subscription(sub_id)
         if not ok:
             raise HTTPException(status_code=404, detail="Abonamentul nu a fost găsit.")
         return {"deleted": True, "id": sub_id}
 
-    @app.post("/api/alerts/evaluate", tags=["Alerte & Notificări (O)"])
+    @app.post(
+        "/api/alerts/evaluate",
+        tags=["Alerte"],
+        summary="Evaluare alerte și simulare scenarii meteo",
+        description="Rulează predicția ML pentru toate abonamentele active și generează notificări unde pragul este depășit.",
+    )
     def api_evaluate_alerts(body: EvaluateAlertsRequest):
         return evaluate_alerts(scenario=body.scenario)
 
-    @app.get("/api/alerts/notifications", tags=["Alerte & Notificări (O)"])
+    @app.get(
+        "/api/alerts/notifications",
+        tags=["Alerte"],
+        summary="Lista notificărilor generate",
+        description="Returnează ultimele notificări declanșate de sistemul de alerte și numărul celor necitite.",
+    )
     def api_list_notifs():
         notifs = list_notifications()
         unread = sum(1 for n in notifs if not n["is_read"])
         return {"unread_count": unread, "notifications": notifs}
 
-    @app.post("/api/alerts/notifications/read", tags=["Alerte & Notificări (O)"])
+    @app.post(
+        "/api/alerts/notifications/read",
+        tags=["Alerte"],
+        summary="Marcare notificări ca citite",
+        description="Marchează toate notificările curente din centrul de alerte ca fiind citite.",
+    )
     def api_read_notifs():
         updated = mark_all_notifications_read()
         return {"marked_read": updated}
 
-    @app.post("/api/chat", tags=["Chatbot (P)"])
+    @app.post(
+        "/api/chat",
+        tags=["Chatbot"],
+        summary="Interogare asistent conversațional",
+        description="Răspunde în limba română la întrebări despre trenuri, rute, acuratețea modelului ML, alerte și surse de date.",
+    )
     def api_chat(body: ChatRequest):
         return answer_chat_message(body.message)
 
-    @app.get("/api/analytics/operator", tags=["Operatori & Model ML (J)"])
+    @app.get(
+        "/api/analytics/operator",
+        tags=["Analiză Operatori"],
+        summary="Dashboard operațional și evaluare ML",
+        description="Returnează fluxul de călători pe gări, indicele de congestie, topul rutelor întârziate, profilul orar, comparația operatorilor și raportul ML cu analiza Pareto.",
+    )
     def api_operator_analytics():
         return get_operator_dashboard()
 
-    @app.get("/api/feedback", tags=["Feedback GDPR (T)"])
+    @app.get(
+        "/api/feedback",
+        tags=["Feedback"],
+        summary="Rezumat evaluări anonime",
+        description="Returnează mediile evaluărilor anonime primite de la utilizatori și lista celor mai recente observații.",
+    )
     def api_get_feedback():
         return get_feedback_summary()
 
-    @app.post("/api/feedback", tags=["Feedback GDPR (T)"])
+    @app.post(
+        "/api/feedback",
+        tags=["Feedback"],
+        summary="Trimitere feedback anonim (GDPR)",
+        description="Înregistrează o evaluare complet anonimă, fără colectarea numelui, e-mailului sau adresei IP.",
+    )
     def api_post_feedback(body: FeedbackRequest):
         try:
             return submit_gdpr_feedback(

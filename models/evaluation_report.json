@@ -1,271 +1,268 @@
 {
-  "milestone": "M3 – Model ML validat (MAE < 5 min, Acuratețe >= 80%)",
-  "generated_at": "2026-12-28T13:37:25.276726+00:00",
+  "generated_at": "2026-12-28T14:05:17.492512+00:00",
   "dataset_splits": {
-    "total_trips": 5392,
-    "train_size": 3774,
-    "validation_size": 809,
-    "test_size": 809
+    "total_trips": 5587,
+    "train_size": 3909,
+    "validation_size": 839,
+    "test_size": 839
   },
-  "selected_model": "XGBoost Optimizat (Avansat I)",
+  "selected_model": "XGBoost",
   "final_test_metrics": {
-    "mae_minutes": 1.856,
-    "rmse_minutes": 2.319,
-    "r2_score": 0.9155,
-    "accuracy_within_5min_pct": 97.28,
-    "accuracy_severity_class_pct": 84.43
+    "mae_minutes": 1.359,
+    "rmse_minutes": 1.784,
+    "r2_score": 0.989,
+    "accuracy_within_5min_pct": 98.93,
+    "accuracy_severity_class_pct": 87.84
   },
   "targets": {
     "max_mae_minutes": 5.0,
     "min_accuracy_pct": 80.0
   },
-  "m3_passed": true,
+  "targets_met": true,
   "model_benchmarks": [
     {
-      "model_name": "Regresie Liniară (Baseline H)",
+      "model_name": "Regresie Liniară",
       "stage": "baseline",
-      "cv_mae_mean": 1.92,
-      "cv_mae_std": 0.034,
+      "cv_mae_mean": 1.736,
+      "cv_mae_std": 0.033,
       "validation": {
-        "mae_minutes": 1.867,
-        "rmse_minutes": 2.449,
-        "r2_score": 0.9089,
-        "accuracy_within_5min_pct": 95.43,
-        "accuracy_severity_class_pct": 82.69
-      },
-      "test": {
-        "mae_minutes": 1.96,
-        "rmse_minutes": 2.466,
-        "r2_score": 0.9044,
-        "accuracy_within_5min_pct": 97.16,
-        "accuracy_severity_class_pct": 83.44
-      }
-    },
-    {
-      "model_name": "Random Forest (Baseline H)",
-      "stage": "baseline",
-      "cv_mae_mean": 1.997,
-      "cv_mae_std": 0.048,
-      "validation": {
-        "mae_minutes": 1.934,
-        "rmse_minutes": 2.641,
-        "r2_score": 0.894,
-        "accuracy_within_5min_pct": 96.04,
-        "accuracy_severity_class_pct": 81.21
-      },
-      "test": {
-        "mae_minutes": 1.987,
-        "rmse_minutes": 2.479,
-        "r2_score": 0.9034,
-        "accuracy_within_5min_pct": 95.8,
-        "accuracy_severity_class_pct": 82.69
-      }
-    },
-    {
-      "model_name": "Rețea Neuronală MLP (Avansat I)",
-      "stage": "advanced",
-      "cv_mae_mean": 1.828,
-      "cv_mae_std": 0.019,
-      "validation": {
-        "mae_minutes": 1.85,
+        "mae_minutes": 1.745,
         "rmse_minutes": 2.375,
-        "r2_score": 0.9143,
-        "accuracy_within_5min_pct": 96.29,
-        "accuracy_severity_class_pct": 82.69
+        "r2_score": 0.9821,
+        "accuracy_within_5min_pct": 96.42,
+        "accuracy_severity_class_pct": 87.25
       },
       "test": {
-        "mae_minutes": 1.901,
-        "rmse_minutes": 2.395,
-        "r2_score": 0.9099,
-        "accuracy_within_5min_pct": 96.42,
-        "accuracy_severity_class_pct": 83.31
+        "mae_minutes": 1.79,
+        "rmse_minutes": 2.302,
+        "r2_score": 0.9816,
+        "accuracy_within_5min_pct": 97.38,
+        "accuracy_severity_class_pct": 83.43
       }
     },
     {
-      "model_name": "Gradient Boosting Optimizat (Avansat I)",
-      "stage": "advanced",
-      "cv_mae_mean": 1.875,
-      "cv_mae_std": 0.038,
+      "model_name": "Random Forest",
+      "stage": "baseline",
+      "cv_mae_mean": 1.617,
+      "cv_mae_std": 0.074,
       "validation": {
-        "mae_minutes": 1.82,
-        "rmse_minutes": 2.451,
-        "r2_score": 0.9087,
-        "accuracy_within_5min_pct": 96.42,
-        "accuracy_severity_class_pct": 82.57
+        "mae_minutes": 1.569,
+        "rmse_minutes": 2.281,
+        "r2_score": 0.9835,
+        "accuracy_within_5min_pct": 97.14,
+        "accuracy_severity_class_pct": 87.72
       },
       "test": {
-        "mae_minutes": 1.902,
-        "rmse_minutes": 2.363,
-        "r2_score": 0.9123,
-        "accuracy_within_5min_pct": 96.91,
-        "accuracy_severity_class_pct": 84.43
+        "mae_minutes": 1.497,
+        "rmse_minutes": 2.025,
+        "r2_score": 0.9858,
+        "accuracy_within_5min_pct": 97.97,
+        "accuracy_severity_class_pct": 87.01
       }
     },
     {
-      "model_name": "XGBoost Optimizat (Avansat I)",
+      "model_name": "MLP",
       "stage": "advanced",
-      "cv_mae_mean": 1.866,
-      "cv_mae_std": 0.042,
+      "cv_mae_mean": 1.413,
+      "cv_mae_std": 0.057,
       "validation": {
-        "mae_minutes": 1.796,
-        "rmse_minutes": 2.451,
-        "r2_score": 0.9087,
-        "accuracy_within_5min_pct": 96.91,
-        "accuracy_severity_class_pct": 83.31
+        "mae_minutes": 1.415,
+        "rmse_minutes": 1.809,
+        "r2_score": 0.9896,
+        "accuracy_within_5min_pct": 98.93,
+        "accuracy_severity_class_pct": 88.08
       },
       "test": {
-        "mae_minutes": 1.869,
-        "rmse_minutes": 2.353,
-        "r2_score": 0.913,
-        "accuracy_within_5min_pct": 97.28,
-        "accuracy_severity_class_pct": 84.18
+        "mae_minutes": 1.424,
+        "rmse_minutes": 1.823,
+        "r2_score": 0.9885,
+        "accuracy_within_5min_pct": 99.17,
+        "accuracy_severity_class_pct": 87.01
+      }
+    },
+    {
+      "model_name": "XGBoost",
+      "stage": "advanced",
+      "cv_mae_mean": 1.415,
+      "cv_mae_std": 0.079,
+      "validation": {
+        "mae_minutes": 1.385,
+        "rmse_minutes": 1.88,
+        "r2_score": 0.9888,
+        "accuracy_within_5min_pct": 98.45,
+        "accuracy_severity_class_pct": 88.44
+      },
+      "test": {
+        "mae_minutes": 1.364,
+        "rmse_minutes": 1.827,
+        "r2_score": 0.9884,
+        "accuracy_within_5min_pct": 98.69,
+        "accuracy_severity_class_pct": 87.49
       }
     }
   ],
   "pareto_by_route": [
     {
       "group": "BUC -> BV",
-      "trips": 103,
-      "mae_minutes": 1.89,
-      "avg_actual_delay": 12.76,
-      "error_share_pct": 13.0,
-      "cumulative_pct": 13.0
+      "trips": 102,
+      "mae_minutes": 1.2,
+      "avg_actual_delay": 6.31,
+      "error_share_pct": 10.7,
+      "cumulative_pct": 10.7
     },
     {
       "group": "BV -> BUC",
-      "trips": 87,
-      "mae_minutes": 1.87,
-      "avg_actual_delay": 14.26,
-      "error_share_pct": 10.8,
-      "cumulative_pct": 23.8
+      "trips": 95,
+      "mae_minutes": 1.14,
+      "avg_actual_delay": 7.52,
+      "error_share_pct": 9.5,
+      "cumulative_pct": 20.2
     },
     {
       "group": "BUC -> CT",
-      "trips": 43,
-      "mae_minutes": 1.94,
-      "avg_actual_delay": 17.01,
-      "error_share_pct": 5.6,
-      "cumulative_pct": 29.4
-    },
-    {
-      "group": "PT -> BUC",
-      "trips": 32,
-      "mae_minutes": 1.93,
-      "avg_actual_delay": 16.42,
-      "error_share_pct": 4.1,
-      "cumulative_pct": 33.5
-    },
-    {
-      "group": "BUC -> GL",
-      "trips": 29,
-      "mae_minutes": 2.06,
-      "avg_actual_delay": 11.62,
-      "error_share_pct": 4.0,
-      "cumulative_pct": 37.5
-    },
-    {
-      "group": "BUC -> SB",
-      "trips": 30,
-      "mae_minutes": 1.85,
-      "avg_actual_delay": 16.11,
-      "error_share_pct": 3.7,
-      "cumulative_pct": 41.2
+      "trips": 46,
+      "mae_minutes": 1.49,
+      "avg_actual_delay": 9.6,
+      "error_share_pct": 6.0,
+      "cumulative_pct": 26.2
     },
     {
       "group": "CJ -> BUC",
-      "trips": 25,
-      "mae_minutes": 2.21,
-      "avg_actual_delay": 21.87,
-      "error_share_pct": 3.7,
-      "cumulative_pct": 44.9
+      "trips": 28,
+      "mae_minutes": 1.69,
+      "avg_actual_delay": 19.69,
+      "error_share_pct": 4.2,
+      "cumulative_pct": 30.4
     },
     {
-      "group": "OR -> BUC",
-      "trips": 24,
-      "mae_minutes": 2.26,
-      "avg_actual_delay": 35.63,
-      "error_share_pct": 3.6,
-      "cumulative_pct": 48.5
+      "group": "BUC -> IS",
+      "trips": 34,
+      "mae_minutes": 1.27,
+      "avg_actual_delay": 16.81,
+      "error_share_pct": 3.8,
+      "cumulative_pct": 34.2
+    },
+    {
+      "group": "BUC -> DJ",
+      "trips": 26,
+      "mae_minutes": 1.55,
+      "avg_actual_delay": 9.35,
+      "error_share_pct": 3.5,
+      "cumulative_pct": 37.7
+    },
+    {
+      "group": "BC -> SV",
+      "trips": 26,
+      "mae_minutes": 1.5,
+      "avg_actual_delay": 7.77,
+      "error_share_pct": 3.4,
+      "cumulative_pct": 41.1
+    },
+    {
+      "group": "GL -> BUC",
+      "trips": 27,
+      "mae_minutes": 1.44,
+      "avg_actual_delay": 7.91,
+      "error_share_pct": 3.4,
+      "cumulative_pct": 44.5
     }
   ],
   "pareto_by_hour": [
     {
       "group": "06:00-06:59",
-      "trips": 123,
-      "mae_minutes": 1.93,
-      "avg_actual_delay": 21.05,
-      "error_share_pct": 15.8,
-      "cumulative_pct": 15.8
+      "trips": 150,
+      "mae_minutes": 1.52,
+      "avg_actual_delay": 15.23,
+      "error_share_pct": 20.0,
+      "cumulative_pct": 20.0
     },
     {
       "group": "07:00-07:59",
-      "trips": 94,
-      "mae_minutes": 1.73,
-      "avg_actual_delay": 16.94,
-      "error_share_pct": 10.8,
-      "cumulative_pct": 26.7
+      "trips": 99,
+      "mae_minutes": 1.29,
+      "avg_actual_delay": 9.14,
+      "error_share_pct": 11.2,
+      "cumulative_pct": 31.2
     },
     {
       "group": "17:00-17:59",
-      "trips": 71,
-      "mae_minutes": 2.03,
-      "avg_actual_delay": 16.63,
-      "error_share_pct": 9.6,
-      "cumulative_pct": 36.2
-    },
-    {
-      "group": "09:00-09:59",
-      "trips": 58,
-      "mae_minutes": 1.89,
-      "avg_actual_delay": 25.43,
-      "error_share_pct": 7.3,
-      "cumulative_pct": 43.5
+      "trips": 69,
+      "mae_minutes": 1.39,
+      "avg_actual_delay": 9.56,
+      "error_share_pct": 8.4,
+      "cumulative_pct": 39.6
     },
     {
       "group": "14:00-14:59",
-      "trips": 60,
-      "mae_minutes": 1.64,
-      "avg_actual_delay": 17.46,
-      "error_share_pct": 6.5,
-      "cumulative_pct": 50.1
+      "trips": 69,
+      "mae_minutes": 1.17,
+      "avg_actual_delay": 11.63,
+      "error_share_pct": 7.1,
+      "cumulative_pct": 46.6
+    },
+    {
+      "group": "05:00-05:59",
+      "trips": 45,
+      "mae_minutes": 1.45,
+      "avg_actual_delay": 13.94,
+      "error_share_pct": 5.7,
+      "cumulative_pct": 52.3
+    },
+    {
+      "group": "18:00-18:59",
+      "trips": 57,
+      "mae_minutes": 1.14,
+      "avg_actual_delay": 27.14,
+      "error_share_pct": 5.7,
+      "cumulative_pct": 58.0
+    },
+    {
+      "group": "09:00-09:59",
+      "trips": 43,
+      "mae_minutes": 1.51,
+      "avg_actual_delay": 31.21,
+      "error_share_pct": 5.7,
+      "cumulative_pct": 63.8
     },
     {
       "group": "10:00-10:59",
-      "trips": 50,
-      "mae_minutes": 1.9,
-      "avg_actual_delay": 19.63,
-      "error_share_pct": 6.3,
-      "cumulative_pct": 56.4
-    },
-    {
-      "group": "11:00-11:59",
-      "trips": 46,
-      "mae_minutes": 2.06,
-      "avg_actual_delay": 12.53,
-      "error_share_pct": 6.3,
-      "cumulative_pct": 62.7
-    },
-    {
-      "group": "13:00-13:59",
-      "trips": 49,
-      "mae_minutes": 1.81,
-      "avg_actual_delay": 13.79,
-      "error_share_pct": 5.9,
-      "cumulative_pct": 68.6
+      "trips": 42,
+      "mae_minutes": 1.5,
+      "avg_actual_delay": 19.37,
+      "error_share_pct": 5.5,
+      "cumulative_pct": 69.3
     }
   ],
   "error_by_weather": [
     {
+      "regime": "Ninsoare",
+      "trips": 77,
+      "mae_minutes": 2.27,
+      "avg_delay": 33.49
+    },
+    {
       "regime": "Ploaie moderată/intensă",
-      "trips": 79,
-      "mae_minutes": 2.19,
-      "avg_delay": 23.5
+      "trips": 104,
+      "mae_minutes": 1.48,
+      "avg_delay": 23.31
+    },
+    {
+      "regime": "Temperaturi extreme",
+      "trips": 61,
+      "mae_minutes": 1.25,
+      "avg_delay": 20.08
+    },
+    {
+      "regime": "Vânt puternic",
+      "trips": 11,
+      "mae_minutes": 1.23,
+      "avg_delay": 18.79
     },
     {
       "regime": "Vreme favorabilă",
-      "trips": 730,
-      "mae_minutes": 1.82,
-      "avg_delay": 17.99
+      "trips": 586,
+      "mae_minutes": 1.23,
+      "avg_delay": 10.35
     }
   ]
 }

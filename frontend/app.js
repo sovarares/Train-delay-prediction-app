@@ -1,10 +1,34 @@
-/* Logică principală SPA – Predicția Întârzierii Trenurilor */
+/* Logica interfeței web pentru predicția întârzierilor feroviare */
+
+const ICONS = {
+  clock: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  route: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>`,
+  cloudSun: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`,
+  thermometer: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>`,
+  rain: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>`,
+  wind: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>`,
+  snow: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/></svg>`,
+  eye: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  sliders: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>`,
+  bell: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+  star: `<svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  alert: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+};
+
+const SCENARIO_LABELS = {
+  normal: "Vreme live / normală",
+  ploaie_torentiala: "Ploaie torențială",
+  viscol_iarna: "Viscol și ninsoare",
+  canicula: "Caniculă extremă (>35°C)",
+};
 
 const state = {
   stations: [],
   trains: [],
   selectedTrain: null,
   operatorLoaded: false,
+  operatorData: null,
+  paretoMode: "route",
   liveApiLoaded: false,
 };
 
@@ -14,7 +38,7 @@ function showToast(message) {
   el.className = "toast";
   el.textContent = message;
   box.appendChild(el);
-  setTimeout(() => el.remove(), 3800);
+  setTimeout(() => el.remove(), 3600);
 }
 
 async function apiGet(url) {
@@ -39,13 +63,17 @@ async function apiDelete(url) {
   return res.json();
 }
 
-/* ==================== NAVIGATION TABS ==================== */
+// Navigare între tab-uri
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
     document.getElementById(`tab-${target}`).classList.add("active");
 
     if (target === "operators" && !state.operatorLoaded) loadOperatorDashboard();
@@ -55,7 +83,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
   });
 });
 
-/* ==================== HEADER & INITIALIZATION ==================== */
+// Inițializare aplicație
 async function initApp() {
   const today = new Date().toISOString().slice(0, 10);
   document.getElementById("travelDateInput").value = today;
@@ -63,9 +91,9 @@ async function initApp() {
   try {
     const [health, stData] = await Promise.all([apiGet("/api/health"), apiGet("/api/stations")]);
     document.getElementById("headerBadges").innerHTML = `
-      <span class="pill pill-success">MAE ${health.ml_mae_minutes} min (&lt; 5)</span>
-      <span class="pill pill-success">Acuratețe ${health.ml_accuracy_pct}% (≥ 80%)</span>
-      <span class="pill pill-info">BD: ${health.database_clean_trips.toLocaleString("ro-RO")} curse curate</span>
+      <span class="pill pill-success">MAE ${health.ml_mae_minutes} min</span>
+      <span class="pill pill-success">Acuratețe ${health.ml_accuracy_pct}%</span>
+      <span class="pill pill-info">${health.database_clean_trips.toLocaleString("ro-RO")} curse în BD</span>
     `;
 
     state.stations = stData.stations;
@@ -73,12 +101,9 @@ async function initApp() {
     const destSel = document.getElementById("destSelect");
     const apiStSel = document.getElementById("apiStationSelect");
     state.stations.forEach(s => {
-      const opt1 = new Option(`${s.name} (${s.code})`, s.code);
-      const opt2 = new Option(`${s.name} (${s.code})`, s.code);
-      const opt3 = new Option(`${s.name} (${s.code})`, s.code);
-      origSel.add(opt1);
-      destSel.add(opt2);
-      apiStSel.add(opt3);
+      origSel.add(new Option(`${s.name} (${s.code})`, s.code));
+      destSel.add(new Option(`${s.name} (${s.code})`, s.code));
+      apiStSel.add(new Option(`${s.name} (${s.code})`, s.code));
     });
     apiStSel.value = "BUC";
 
@@ -89,7 +114,7 @@ async function initApp() {
   }
 }
 
-/* ==================== TAB 1: PASSENGERS & PREDICTION ==================== */
+// Pasageri: listă trenuri și predicție ML
 async function loadTrains() {
   const params = new URLSearchParams();
   const origin = document.getElementById("originSelect").value;
@@ -101,46 +126,51 @@ async function loadTrains() {
   if (ttype) params.set("train_type", ttype);
   if (q) params.set("q", q);
 
-  const data = await apiGet(`/api/trains?${params.toString()}`);
-  state.trains = data.trains;
-  document.getElementById("trainCount").textContent = data.count;
-
-  // Populeaza selectorul de trenuri din tab-ul Alerte o singura data
-  const alertSel = document.getElementById("alertTrainSelect");
-  if (alertSel.options.length === 0 && data.trains.length) {
-    data.trains.forEach(t => {
-      alertSel.add(new Option(`${t.train_number} (${t.origin_name} → ${t.destination_name}, ${t.departure_time})`, t.train_number));
-    });
-  }
-
   const listEl = document.getElementById("trainsList");
-  if (!data.trains.length) {
-    listEl.innerHTML = `<div class="empty-state"><p class="muted">Niciun tren găsit pentru filtrele selectate.</p></div>`;
-    return;
-  }
+  listEl.innerHTML = `<div class="loading-state"><div class="spinner"></div><span>Se încarcă trenurile...</span></div>`;
 
-  listEl.innerHTML = data.trains
-    .map(t => `
-      <div class="train-item ${state.selectedTrain === t.train_number ? "selected" : ""}" data-train="${t.train_number}">
-        <div class="train-row-top">
-          <span class="train-num">${t.train_number}</span>
-          <span class="train-badge ${t.train_type}">${t.train_type} • ${t.operator}</span>
+  try {
+    const data = await apiGet(`/api/trains?${params.toString()}`);
+    state.trains = data.trains;
+    document.getElementById("trainCount").textContent = data.count;
+
+    const alertSel = document.getElementById("alertTrainSelect");
+    if (alertSel.options.length === 0 && data.trains.length) {
+      data.trains.forEach(t => {
+        alertSel.add(new Option(`${t.train_number} (${t.origin_name} -> ${t.destination_name}, ${t.departure_time})`, t.train_number));
+      });
+    }
+
+    if (!data.trains.length) {
+      listEl.innerHTML = `<div class="empty-state"><p class="muted">Niciun tren găsit pentru filtrele selectate.</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = data.trains
+      .map(t => `
+        <div class="train-item ${state.selectedTrain === t.train_number ? "selected" : ""}" data-train="${t.train_number}">
+          <div class="train-row-top">
+            <span class="train-num">${t.train_number}</span>
+            <span class="train-badge ${t.train_type}">${t.train_type} • ${t.operator}</span>
+          </div>
+          <div class="train-route">${t.origin_name} &rarr; ${t.destination_name}</div>
+          <div class="train-meta">
+            <span class="meta-inline">${ICONS.clock} Plecare <strong>${t.departure_time}</strong> &rarr; Sosire ${t.arrival_time}</span>
+            <span class="meta-inline">${ICONS.route} ${t.distance_km} km • ${t.stops_count} opriri</span>
+          </div>
         </div>
-        <div class="train-route">${t.origin_name} → ${t.destination_name}</div>
-        <div class="train-meta">
-          <span>🕒 Plecare <strong>${t.departure_time}</strong> → Sosire ${t.arrival_time}</span>
-          <span>📏 ${t.distance_km} km • ${t.stops_count} opriri</span>
-        </div>
-      </div>
-    `)
-    .join("");
+      `)
+      .join("");
 
-  listEl.querySelectorAll(".train-item").forEach(el => {
-    el.addEventListener("click", () => selectTrain(el.dataset.train));
-  });
+    listEl.querySelectorAll(".train-item").forEach(el => {
+      el.addEventListener("click", () => selectTrain(el.dataset.train));
+    });
 
-  if (!state.selectedTrain && data.trains.length) {
-    selectTrain(data.trains[0].train_number);
+    if (!state.selectedTrain && data.trains.length) {
+      selectTrain(data.trains[0].train_number);
+    }
+  } catch (err) {
+    listEl.innerHTML = `<div class="error-banner">${err.message}</div>`;
   }
 }
 
@@ -151,7 +181,7 @@ async function selectTrain(trainNumber) {
   });
 
   const panel = document.getElementById("predictionPanel");
-  panel.innerHTML = `<div class="empty-state"><p class="muted">Calculez predicția ML și preiau datele meteo...</p></div>`;
+  panel.innerHTML = `<div class="loading-state"><div class="spinner"></div><span>Se calculează estimarea ML și datele meteo...</span></div>`;
 
   const dt = document.getElementById("travelDateInput").value;
   const scenario = document.getElementById("scenarioSelect").value;
@@ -163,12 +193,17 @@ async function selectTrain(trainNumber) {
     const p = res.prediction;
     const w = res.weather;
 
+    const scenarioBanner = scenario !== "normal"
+      ? `<div class="scenario-alert">${ICONS.alert}<span>Scenariu simulat activ: ${SCENARIO_LABELS[scenario] || scenario}</span></div>`
+      : "";
+
     panel.innerHTML = `
+      ${scenarioBanner}
       <div class="pred-hero" style="background:${p.severity.color}">
         <div>
           <div class="small" style="opacity:0.9">${t.train_number} • ${t.operator} • ${res.travel_date}</div>
-          <h2 style="margin:4px 0">${t.origin_name} → ${t.destination_name}</h2>
-          <div class="small">Plecare ${t.departure_time} | Sosire programată ${t.scheduled_arrival} → <strong>Estimată ${t.estimated_arrival}</strong></div>
+          <h2 style="margin:4px 0;color:#fff">${t.origin_name} &rarr; ${t.destination_name}</h2>
+          <div class="small">Plecare ${t.departure_time} | Programată ${t.scheduled_arrival} &rarr; <strong>Estimată ${t.estimated_arrival}</strong></div>
         </div>
         <div style="text-align:right">
           <div class="small" style="opacity:0.9">Întârziere estimată</div>
@@ -179,35 +214,35 @@ async function selectTrain(trainNumber) {
 
       <div class="pred-grid">
         <div class="metric-tile">
-          <div class="m-label">Interval încredere</div>
+          <div class="m-label">Interval de încredere</div>
           <div class="m-val">${p.confidence_interval_min[0]} – ${p.confidence_interval_min[1]} min</div>
         </div>
         <div class="metric-tile">
-          <div class="m-label">Probab. întârziere &gt; 5m</div>
+          <div class="m-label">Probabilitate &gt; 5 min</div>
           <div class="m-val">${p.probability_delay_gt5_pct}%</div>
         </div>
         <div class="metric-tile">
-          <div class="m-label">Model AI activ</div>
-          <div class="m-val" style="font-size:0.86rem">${p.model_used}</div>
+          <div class="m-label">Model activ</div>
+          <div class="m-val">${p.model_used}</div>
         </div>
       </div>
 
       <div class="weather-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <strong>🌤️ Meteo la plecare (${t.origin_name})</strong>
+        <div class="weather-header">
+          <span class="section-label">${ICONS.cloudSun} Meteo la plecare (${t.origin_name})</span>
           <span class="small muted">Sursă: ${w.source}</span>
         </div>
         <div class="weather-metrics">
-          <span>🌡️ <strong>${w.temperature_c}°C</strong> (${w.condition_label})</span>
-          <span>🌧️ Precipitații: <strong>${w.precipitation_mm} mm</strong></span>
-          <span>💨 Vânt: <strong>${w.wind_speed_kmh} km/h</strong></span>
-          <span>❄️ Zăpadă: <strong>${w.snow_cm} cm</strong></span>
-          <span>👁️ Vizibilitate: <strong>${w.visibility_km} km</strong></span>
+          <span class="meta-inline">${ICONS.thermometer} <strong>${w.temperature_c}°C</strong> (${w.condition_label})</span>
+          <span class="meta-inline">${ICONS.rain} Precipitații: <strong>${w.precipitation_mm} mm</strong></span>
+          <span class="meta-inline">${ICONS.wind} Vânt: <strong>${w.wind_speed_kmh} km/h</strong></span>
+          <span class="meta-inline">${ICONS.snow} Zăpadă: <strong>${w.snow_cm} cm</strong></span>
+          <span class="meta-inline">${ICONS.eye} Vizibilitate: <strong>${w.visibility_km} km</strong></span>
         </div>
       </div>
 
       <div>
-        <strong>🔍 Factori explicabili ai predicției</strong>
+        <span class="section-label">${ICONS.sliders} Factori explicabili ai predicției</span>
         <div class="factors-list">
           ${res.contributing_factors
             .map(f => `<div class="factor-item"><strong>${f.factor}</strong> <span class="muted">(${f.impact})</span> – ${f.detail}</div>`)
@@ -216,7 +251,10 @@ async function selectTrain(trainNumber) {
       </div>
 
       <div class="action-row">
-        <button class="btn btn-primary" id="btnQuickAlert">🔔 Setează alertă automată pentru ${t.train_number}</button>
+        <button class="btn btn-primary" id="btnQuickAlert" type="button">
+          ${ICONS.bell}
+          <span>Setează alertă pentru ${t.train_number}</span>
+        </button>
       </div>
     `;
 
@@ -226,14 +264,14 @@ async function selectTrain(trainNumber) {
           train_number: t.train_number,
           threshold_minutes: Math.max(5, Math.floor(p.delay_minutes)),
         });
-        showToast(`Alertă activată pentru ${t.train_number}!`);
+        showToast(`Alertă activată pentru ${t.train_number}.`);
         loadAlertsData();
       } catch (err) {
         showToast(err.message);
       }
     });
   } catch (err) {
-    panel.innerHTML = `<div class="empty-state"><p style="color:#dc2626">${err.message}</p></div>`;
+    panel.innerHTML = `<div class="error-banner">${err.message}</div>`;
   }
 }
 
@@ -242,6 +280,8 @@ document.getElementById("originSelect").addEventListener("change", loadTrains);
 document.getElementById("destSelect").addEventListener("change", loadTrains);
 document.getElementById("trainTypeSelect").addEventListener("change", loadTrains);
 document.getElementById("scenarioSelect").addEventListener("change", () => {
+  const val = document.getElementById("scenarioSelect").value;
+  if (val !== "normal") showToast(`Scenariu activat: ${SCENARIO_LABELS[val] || val}`);
   if (state.selectedTrain) selectTrain(state.selectedTrain);
 });
 document.getElementById("travelDateInput").addEventListener("change", () => {
@@ -251,142 +291,166 @@ document.getElementById("searchInput").addEventListener("keydown", e => {
   if (e.key === "Enter") loadTrains();
 });
 
-/* ==================== TAB 2: OPERATORS & ML ==================== */
-async function loadOperatorDashboard() {
-  state.operatorLoaded = true;
-  const data = await apiGet("/api/analytics/operator");
-  const ml = data.ml_evaluation;
-  const fm = ml.final_test_metrics;
-  const etl = data.etl_audit;
-  const fb = data.feedback_summary;
-
-  document.getElementById("operatorKpis").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">Milestone M1 – Bază Date</div>
-      <div class="kpi-val">${(etl.clean_records_loaded || data.historical_stats.total_clean_trips).toLocaleString("ro-RO")}</div>
-      <div class="kpi-sub">Curse curate (țintă ≥ 5.000) • ${etl.duplicates_removed || 0} duplicate eliminate</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Milestone M3 – Test MAE</div>
-      <div class="kpi-val" style="color:var(--success)">${fm.mae_minutes} min</div>
-      <div class="kpi-sub">Țintă &lt; 5.0 min • R² = ${fm.r2_score}</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Acuratețe Predicții</div>
-      <div class="kpi-val" style="color:var(--primary)">${fm.accuracy_within_5min_pct}%</div>
-      <div class="kpi-sub">±5 min (clase severitate: ${fm.accuracy_severity_class_pct}% ≥ 80%)</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Milestone M5 – Rating GDPR</div>
-      <div class="kpi-val">${fb.avg_overall_rating} / 5</div>
-      <div class="kpi-sub">${fb.total_responses} evaluări anonime (țintă ≥ 4.0/5)</div>
-    </div>
-  `;
-
-  renderBarChart(
-    "mlComparisonChart",
-    ml.model_benchmarks.map(b => ({
-      label: b.model_name.replace(" (Baseline H)", " (H)").replace(" (Avansat I)", " (I)"),
-      value: b.test.mae_minutes,
-      highlight: b.model_name === ml.selected_model,
-    })),
-    { targetLine: 5.0, maxVal: 5.5, unit: " min" }
-  );
-
-  document.getElementById("mlBenchmarkTable").innerHTML = `
-    <table>
-      <thead><tr><th>Model ML</th><th>CV MAE (5-fold)</th><th>Test MAE</th><th>Acc ±5m</th><th>Acc Clase</th></tr></thead>
-      <tbody>
-        ${ml.model_benchmarks
-          .map(
-            b => `<tr>
-              <td><strong>${b.model_name}</strong>${b.model_name === ml.selected_model ? ' <span class="pill pill-light-ok">ACTIV</span>' : ""}</td>
-              <td>${b.cv_mae_mean} ± ${b.cv_mae_std}</td>
-              <td><strong>${b.test.mae_minutes} min</strong></td>
-              <td>${b.test.accuracy_within_5min_pct}%</td>
-              <td>${b.test.accuracy_severity_class_pct}%</td>
-            </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>
-  `;
-
-  renderParetoChart("paretoRoutesChart", ml.pareto_by_route);
-
-  document.getElementById("weatherErrorsBox").innerHTML = (ml.error_by_weather || [])
-    .map(
-      w => `<div class="metric-tile">
-        <div class="m-label">${w.regime}</div>
-        <div class="m-val">MAE ${w.mae_minutes} min</div>
-        <div class="small muted">Întârziere medie: ${w.avg_delay} min (${w.trips} curse test)</div>
-      </div>`
-    )
-    .join("");
-
-  document.getElementById("stationsFlowTable").innerHTML = `
-    <table>
-      <thead><tr><th>Gară</th><th>Regiune</th><th>Pasageri/zi</th><th>Peroane</th><th>Întârziere medie</th><th>Indice Congestie</th><th>Recomandare Operațională</th></tr></thead>
-      <tbody>
-        ${data.stations_flow
-          .map(s => {
-            const cls = s.congestion_index >= 65 ? "pill-light-bad" : s.congestion_index >= 45 ? "pill-light-warn" : "pill-light-ok";
-            return `<tr>
-              <td><strong>${s.name}</strong> (${s.code})</td>
-              <td>${s.region}</td>
-              <td>${s.daily_passengers.toLocaleString("ro-RO")}</td>
-              <td>${s.platforms}</td>
-              <td><strong>${s.avg_delay_min} min</strong></td>
-              <td><span class="pill ${cls}">${s.congestion_index} / 100</span></td>
-              <td>${s.recommendation}</td>
-            </tr>`;
-          })
-          .join("")}
-      </tbody>
-    </table>
-  `;
-
-  document.getElementById("routesDelayTable").innerHTML = `
-    <table>
-      <thead><tr><th>Rută</th><th>Curse</th><th>Întârziere medie</th><th>Max</th><th>La timp (≤5m)</th></tr></thead>
-      <tbody>
-        ${data.top_delayed_routes
-          .map(
-            r => `<tr>
-              <td><strong>${r.route_name}</strong></td>
-              <td>${r.trips_count}</td>
-              <td><strong>${r.avg_delay_min} min</strong></td>
-              <td>${r.max_delay_min} min</td>
-              <td>${r.on_time_pct}%</td>
-            </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>
-  `;
-
-  renderHourlyChart("hourlyChart", data.hourly_profile);
-
-  document.getElementById("operatorsCompTable").innerHTML = `
-    <table>
-      <thead><tr><th>Operator Feroviar</th><th>Curse analizate</th><th>Întârziere medie</th><th>Punctualitate (≤5m)</th></tr></thead>
-      <tbody>
-        ${data.operator_comparison
-          .map(
-            o => `<tr>
-              <td><strong>${o.operator}</strong></td>
-              <td>${o.trips_count}</td>
-              <td>${o.avg_delay_min} min</td>
-              <td><strong>${o.on_time_pct}%</strong></td>
-            </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>
-  `;
+// Analiză și Operatori
+function renderActivePareto() {
+  if (!state.operatorData) return;
+  const ml = state.operatorData.ml_evaluation;
+  const items = state.paretoMode === "hour" ? ml.pareto_by_hour : ml.pareto_by_route;
+  renderParetoChart("paretoChart", items);
 }
 
-/* ==================== TAB 3: ALERTS & NOTIFICATIONS ==================== */
+document.querySelectorAll("[data-pareto-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.paretoMode = btn.dataset.paretoMode;
+    document.querySelectorAll("[data-pareto-mode]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderActivePareto();
+  });
+});
+
+async function loadOperatorDashboard() {
+  state.operatorLoaded = true;
+  const kpiBox = document.getElementById("operatorKpis");
+  kpiBox.innerHTML = `<div class="card" style="grid-column:1/-1"><div class="loading-state"><div class="spinner"></div><span>Se încarcă analiza operațională...</span></div></div>`;
+
+  try {
+    const data = await apiGet("/api/analytics/operator");
+    state.operatorData = data;
+    const ml = data.ml_evaluation;
+    const fm = ml.final_test_metrics;
+    const etl = data.etl_audit;
+    const fb = data.feedback_summary;
+
+    kpiBox.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Bază de date istorică</div>
+        <div class="kpi-val">${(etl.clean_records_loaded || data.historical_stats.total_clean_trips).toLocaleString("ro-RO")}</div>
+        <div class="kpi-sub">Curse curate • ${etl.duplicates_removed || 0} duplicate eliminate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Eroare medie (Test MAE)</div>
+        <div class="kpi-val" style="color:var(--success)">${fm.mae_minutes} min</div>
+        <div class="kpi-sub">Prag &lt; 5.0 min • R² = ${fm.r2_score}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Acuratețe estimări</div>
+        <div class="kpi-val" style="color:var(--primary)">${fm.accuracy_within_5min_pct}%</div>
+        <div class="kpi-sub">±5 min • Acuratețe clase: ${fm.accuracy_severity_class_pct}%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Evaluare utilizatori</div>
+        <div class="kpi-val">${fb.avg_overall_rating} / 5</div>
+        <div class="kpi-sub">${fb.total_responses} răspunsuri anonime GDPR</div>
+      </div>
+    `;
+
+    renderBarChart(
+      "mlComparisonChart",
+      ml.model_benchmarks.map(b => ({
+        label: b.model_name,
+        value: b.test.mae_minutes,
+        highlight: b.model_name === ml.selected_model,
+      })),
+      { targetLine: 5.0, maxVal: 5.5, unit: " min" }
+    );
+
+    document.getElementById("mlBenchmarkTable").innerHTML = `
+      <table>
+        <thead><tr><th>Model</th><th>5-Fold CV MAE</th><th>Test MAE</th><th>Acc ±5m</th><th>Acc Clase</th></tr></thead>
+        <tbody>
+          ${ml.model_benchmarks
+            .map(
+              b => `<tr>
+                <td><strong>${b.model_name}</strong>${b.model_name === ml.selected_model ? ' <span class="pill pill-light-ok">Activ</span>' : ""}</td>
+                <td>${b.cv_mae_mean} ± ${b.cv_mae_std}</td>
+                <td><strong>${b.test.mae_minutes} min</strong></td>
+                <td>${b.test.accuracy_within_5min_pct}%</td>
+                <td>${b.test.accuracy_severity_class_pct}%</td>
+              </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    `;
+
+    renderActivePareto();
+
+    document.getElementById("weatherErrorsBox").innerHTML = (ml.error_by_weather || [])
+      .map(
+        w => `<div class="metric-tile">
+          <div class="m-label">${w.regime}</div>
+          <div class="m-val">MAE ${w.mae_minutes} min</div>
+          <div class="small muted">Întârziere medie: ${w.avg_delay} min (${w.trips} curse)</div>
+        </div>`
+      )
+      .join("");
+
+    document.getElementById("stationsFlowTable").innerHTML = `
+      <table>
+        <thead><tr><th>Gară</th><th>Regiune</th><th>Pasageri/zi</th><th>Peroane</th><th>Întârziere medie</th><th>Indice congestie</th><th>Recomandare</th></tr></thead>
+        <tbody>
+          ${data.stations_flow
+            .map(s => {
+              const cls = s.congestion_index >= 65 ? "pill-light-bad" : s.congestion_index >= 45 ? "pill-light-warn" : "pill-light-ok";
+              return `<tr>
+                <td><strong>${s.name}</strong> (${s.code})</td>
+                <td>${s.region}</td>
+                <td>${s.daily_passengers.toLocaleString("ro-RO")}</td>
+                <td>${s.platforms}</td>
+                <td><strong>${s.avg_delay_min} min</strong></td>
+                <td><span class="pill ${cls}">${s.congestion_index} / 100</span></td>
+                <td>${s.recommendation}</td>
+              </tr>`;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    `;
+
+    document.getElementById("routesDelayTable").innerHTML = `
+      <table>
+        <thead><tr><th>Rută</th><th>Curse</th><th>Întârziere medie</th><th>Max</th><th>La timp (≤5m)</th></tr></thead>
+        <tbody>
+          ${data.top_delayed_routes
+            .map(
+              r => `<tr>
+                <td><strong>${r.route_name}</strong></td>
+                <td>${r.trips_count}</td>
+                <td><strong>${r.avg_delay_min} min</strong></td>
+                <td>${r.max_delay_min} min</td>
+                <td>${r.on_time_pct}%</td>
+              </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    `;
+
+    renderHourlyChart("hourlyChart", data.hourly_profile);
+
+    document.getElementById("operatorsCompTable").innerHTML = `
+      <table>
+        <thead><tr><th>Operator</th><th>Curse</th><th>Întârziere medie</th><th>Punctualitate (≤5m)</th></tr></thead>
+        <tbody>
+          ${data.operator_comparison
+            .map(
+              o => `<tr>
+                <td><strong>${o.operator}</strong></td>
+                <td>${o.trips_count}</td>
+                <td>${o.avg_delay_min} min</td>
+                <td><strong>${o.on_time_pct}%</strong></td>
+              </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    `;
+  } catch (err) {
+    kpiBox.innerHTML = `<div class="error-banner" style="grid-column:1/-1">${err.message}</div>`;
+  }
+}
+
+// Alerte și notificări
 async function loadAlertsData() {
   const [subData, notifData] = await Promise.all([
     apiGet("/api/alerts/subscriptions"),
@@ -403,7 +467,7 @@ async function loadAlertsData() {
 
   const subsEl = document.getElementById("subscriptionsList");
   if (!subData.subscriptions.length) {
-    subsEl.innerHTML = `<p class="muted small">Nu ai încă abonamente active. Selectează un tren mai sus pentru a primi notificări.</p>`;
+    subsEl.innerHTML = `<p class="muted small">Nu există abonamente active. Selectează un tren mai sus pentru a activa o alertă.</p>`;
   } else {
     subsEl.innerHTML = subData.subscriptions
       .map(
@@ -412,7 +476,7 @@ async function loadAlertsData() {
             <strong>${s.train_number}</strong> – prag ≥ <strong>${s.threshold_minutes} min</strong>
             <div class="small muted">${s.label || ""}</div>
           </div>
-          <button class="btn btn-ghost btn-sm" data-del-sub="${s.id}">Șterge</button>
+          <button class="btn btn-ghost btn-sm" data-del-sub="${s.id}" type="button">Șterge</button>
         </div>`
       )
       .join("");
@@ -427,7 +491,7 @@ async function loadAlertsData() {
 
   const notifsEl = document.getElementById("notificationsList");
   if (!notifData.notifications.length) {
-    notifsEl.innerHTML = `<p class="muted small">Nicio notificare declanșată încă. Abonează-te la un tren și apasă „Verifică live” sau „Simulează viscol”.</p>`;
+    notifsEl.innerHTML = `<p class="muted small">Nicio notificare generată încă. Adaugă un abonament și apasă „Verifică live” sau „Simulează viscol”.</p>`;
   } else {
     notifsEl.innerHTML = notifData.notifications
       .map(
@@ -462,7 +526,7 @@ document.querySelectorAll("[data-eval-scenario]").forEach(btn => {
     const res = await apiPost("/api/alerts/evaluate", { scenario });
     const banner = document.getElementById("alertsEvalBanner");
     banner.classList.remove("hidden");
-    banner.textContent = `Verificare (${scenario}): ${res.subscriptions_checked} abonamente evaluate → ${res.alerts_triggered} alerte declanșate.`;
+    banner.textContent = `Verificare (${SCENARIO_LABELS[scenario] || scenario}): ${res.subscriptions_checked} abonamente evaluate, ${res.alerts_triggered} alerte declanșate.`;
     loadAlertsData();
   });
 });
@@ -472,22 +536,22 @@ document.getElementById("btnMarkRead").addEventListener("click", async () => {
   loadAlertsData();
 });
 
-/* ==================== TAB 4: LIVE API VALIDATION (M2) ==================== */
+// Surse de date live
 async function runLiveApiValidation(simulateTimeout) {
   state.liveApiLoaded = true;
   const station = document.getElementById("apiStationSelect").value || "BUC";
   const box = document.getElementById("liveApiResult");
-  box.innerHTML = `<p class="muted">Interoghez sursele publice deschise (Open-Meteo, data.gov.ro)...</p>`;
+  box.innerHTML = `<div class="loading-state"><div class="spinner"></div><span>Se verifică sursele publice externe (Open-Meteo, data.gov.ro)...</span></div>`;
 
   try {
     const data = await apiGet(`/api/external/validate?station=${encodeURIComponent(station)}&simulate_timeout=${simulateTimeout}`);
-    const statusPill = data.m2_passed
-      ? `<span class="pill pill-light-ok">M2 VALIDAT (${data.sources_schema_valid}/${data.sources_configured} surse conforme)</span>`
-      : `<span class="pill pill-light-bad">NECONFORM</span>`;
+    const statusPill = data.validation_passed
+      ? `<span class="pill pill-light-ok">Surse validate (${data.sources_schema_valid}/${data.sources_configured} conforme)</span>`
+      : `<span class="pill pill-light-bad">Validare incompletă</span>`;
 
     box.innerHTML = `
       <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div>${statusPill} ${data.simulate_timeout_mode ? '<span class="pill pill-light-warn">Mod test reziliență timeout (R6)</span>' : ""}</div>
+        <div>${statusPill} ${data.simulate_timeout_mode ? '<span class="pill pill-light-warn">Mod test fallback timeout</span>' : ""}</div>
         <div class="small muted">Mecanisme active: ${data.resilience_mechanisms.join(" • ")}</div>
       </div>
 
@@ -506,7 +570,7 @@ async function runLiveApiValidation(simulateTimeout) {
           .join("")}
       </div>
 
-      <h4 style="margin:16px 0 8px">Jurnal recent apeluri API externe</h4>
+      <h4 style="margin:18px 0 8px">Jurnal recent apeluri externe</h4>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Sursă</th><th>Status</th><th>Latență</th><th>Fallback</th><th>Detalii</th></tr></thead>
@@ -517,7 +581,7 @@ async function runLiveApiValidation(simulateTimeout) {
                   <td><strong>${l.source_name}</strong></td>
                   <td><span class="pill ${l.status === "OK" ? "pill-light-ok" : "pill-light-warn"}">${l.status}</span></td>
                   <td>${l.latency_ms} ms</td>
-                  <td>${l.used_fallback ? "Da (cache BD)" : "Nu"}</td>
+                  <td>${l.used_fallback ? "Da (cache local)" : "Nu"}</td>
                   <td class="small">${l.details || ""}</td>
                 </tr>`
               )
@@ -527,14 +591,14 @@ async function runLiveApiValidation(simulateTimeout) {
       </div>
     `;
   } catch (err) {
-    box.innerHTML = `<p style="color:#dc2626">${err.message}</p>`;
+    box.innerHTML = `<div class="error-banner">${err.message}</div>`;
   }
 }
 
 document.getElementById("btnValidateLive").addEventListener("click", () => runLiveApiValidation(false));
 document.getElementById("btnSimulateTimeout").addEventListener("click", () => runLiveApiValidation(true));
 
-/* ==================== TAB 5: FEEDBACK GDPR (T) ==================== */
+// Feedback anonim GDPR
 ["Overall", "Accuracy", "Usability"].forEach(key => {
   const inp = document.getElementById(`fb${key}`);
   const out = document.getElementById(`val${key}`);
@@ -560,16 +624,16 @@ async function loadFeedbackSummary() {
       </div>
     </div>
     <p class="small">
-      Status țintă M5 (≥ 4.0/5, min. 5 testeri):
-      <span class="pill ${data.target_met ? "pill-light-ok" : "pill-light-warn"}">${data.target_met ? "ȚINTĂ ATINSĂ" : "ÎN CURS"}</span>
+      Evaluare medie ≥ 4.0 / 5:
+      <span class="pill ${data.target_met ? "pill-light-ok" : "pill-light-warn"}">${data.target_met ? "Confirmat" : "În colectare"}</span>
     </p>
     <p class="small muted">${data.gdpr_notice}</p>
     <div class="subs-list">
       ${data.recent_feedback
         .map(
           f => `<div class="sub-card" style="display:block">
-            <div style="display:flex;justify-content:space-between">
-              <strong>⭐ ${f.rating_overall}/5</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="rating-inline">${ICONS.star} ${f.rating_overall} / 5</span>
               <span class="small muted">Profil: ${f.user_profile}</span>
             </div>
             <div class="small" style="margin-top:4px">${f.comment || "(fără comentariu)"}</div>
@@ -593,7 +657,7 @@ document.getElementById("feedbackForm").addEventListener("submit", async e => {
     document.getElementById("fbComment").value = "";
     const msg = document.getElementById("fbStatusMsg");
     msg.classList.remove("hidden");
-    msg.textContent = "Mulțumim! Evaluarea ta anonimă (GDPR) a fost înregistrată.";
+    msg.textContent = "Mulțumim! Evaluarea ta anonimă a fost salvată.";
     loadFeedbackSummary();
   } catch (err) {
     showToast(err.message);

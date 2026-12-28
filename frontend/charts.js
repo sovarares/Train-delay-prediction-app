@@ -1,4 +1,4 @@
-/* Grafice SVG interactive fără dependențe externe (funcționează 100% și offline). */
+/* Grafice SVG pentru comparația modelelor ML, analiza Pareto și profilul orar */
 
 function renderBarChart(containerId, items, options = {}) {
   const el = document.getElementById(containerId);
@@ -7,24 +7,24 @@ function renderBarChart(containerId, items, options = {}) {
   const targetLine = options.targetLine || null;
   const height = items.length * 44 + 34;
   const width = 520;
-  const leftPad = 190;
-  const rightPad = 65;
+  const leftPad = 140;
+  const rightPad = 75;
   const barArea = width - leftPad - rightPad;
 
   let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img">`;
   if (targetLine && targetLine <= maxVal) {
     const tx = leftPad + (targetLine / maxVal) * barArea;
-    svg += `<line x1="${tx}" y1="10" x2="${tx}" y2="${height - 18}" stroke="#dc2626" stroke-dasharray="4 4" stroke-width="1.5"/>`;
-    svg += `<text x="${tx + 4}" y="20" fill="#dc2626" font-size="10" font-weight="700">Țintă &lt; ${targetLine} min</text>`;
+    svg += `<line x1="${tx}" y1="10" x2="${tx}" y2="${height - 16}" stroke="#b91c1c" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+    svg += `<text x="${tx - 4}" y="20" text-anchor="end" fill="#b91c1c" font-size="10" font-weight="700">Prag &lt; ${targetLine} min</text>`;
   }
 
   items.forEach((item, idx) => {
     const y = 26 + idx * 44;
     const bw = Math.max(4, (item.value / maxVal) * barArea);
-    const fill = item.highlight ? "#2563eb" : "#64748b";
-    svg += `<text x="${leftPad - 8}" y="${y + 16}" text-anchor="end" font-size="11.5" fill="#0f172a" font-weight="${item.highlight ? 700 : 500}">${item.label}</text>`;
+    const fill = item.highlight ? "#1d4ed8" : "#64748b";
+    svg += `<text x="${leftPad - 10}" y="${y + 16}" text-anchor="end" font-size="11.5" fill="#0f172a" font-weight="${item.highlight ? 700 : 500}">${item.label}</text>`;
     svg += `<rect x="${leftPad}" y="${y}" width="${bw}" height="24" rx="5" fill="${fill}" opacity="0.92"/>`;
-    svg += `<text x="${leftPad + bw + 6}" y="${y + 16}" font-size="11.5" fill="#0f172a" font-weight="700">${item.value}${options.unit || ""}</text>`;
+    svg += `<text x="${leftPad + bw + 7}" y="${y + 16}" font-size="11.5" fill="#0f172a" font-weight="700">${item.value}${options.unit || ""}</text>`;
   });
   svg += `</svg>`;
   el.innerHTML = svg;
@@ -40,23 +40,22 @@ function renderParetoChart(containerId, paretoItems) {
   const chartH = height - padT - padB;
   const maxShare = Math.max(...paretoItems.map(d => d.error_share_pct), 20) * 1.15;
   const step = chartW / paretoItems.length;
-  const barW = step * 0.58;
+  const barW = step * 0.56;
 
   let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img">`;
-  // Axe
   svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="#cbd5e1"/>`;
   svg += `<line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#cbd5e1"/>`;
-  // Linie referinta 80% Pareto
+
   const y80 = padT + chartH - (0.8 * chartH);
-  svg += `<line x1="${padL}" y1="${y80}" x2="${padL + chartW}" y2="${y80}" stroke="#d97706" stroke-dasharray="4 4" stroke-width="1.2"/>`;
-  svg += `<text x="${padL + chartW + 3}" y="${y80 + 3}" font-size="9.5" fill="#d97706" font-weight="700">80%</text>`;
+  svg += `<line x1="${padL}" y1="${y80}" x2="${padL + chartW}" y2="${y80}" stroke="#b45309" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+  svg += `<text x="${padL + chartW + 4}" y="${y80 + 3}" font-size="9.5" fill="#b45309" font-weight="700">80%</text>`;
 
   const linePts = [];
   paretoItems.forEach((item, idx) => {
     const cx = padL + idx * step + step / 2;
     const bh = (item.error_share_pct / maxShare) * chartH;
     const by = padT + chartH - bh;
-    svg += `<rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="#3b82f6" opacity="0.88"/>`;
+    svg += `<rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="#2563eb" opacity="0.88"/>`;
     svg += `<text x="${cx}" y="${by - 4}" text-anchor="middle" font-size="9.5" fill="#1e3a8a" font-weight="700">${item.error_share_pct}%</text>`;
     svg += `<text x="${cx}" y="${padT + chartH + 14}" text-anchor="middle" font-size="9" fill="#334155" transform="rotate(-18 ${cx} ${padT + chartH + 14})">${item.group}</text>`;
 
@@ -64,12 +63,12 @@ function renderParetoChart(containerId, paretoItems) {
     linePts.push(`${cx},${cy}`);
   });
 
-  svg += `<polyline fill="none" stroke="#dc2626" stroke-width="2.2" points="${linePts.join(" ")}"/>`;
-  paretoItems.forEach((item, idx) => {
+  svg += `<polyline fill="none" stroke="#b91c1c" stroke-width="2.2" points="${linePts.join(" ")}"/>`;
+  paretoItems.forEach((_, idx) => {
     const [cx, cy] = linePts[idx].split(",");
-    svg += `<circle cx="${cx}" cy="${cy}" r="3.4" fill="#dc2626"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="3.4" fill="#b91c1c"/>`;
   });
-  svg += `<text x="${padL}" y="14" font-size="10" fill="#334155">Bare: pondere eroare (%) • Linie roșie: cumulativ Pareto (%)</text>`;
+  svg += `<text x="${padL}" y="14" font-size="10" fill="#475569">Bare: pondere eroare (%) • Linie roșie: cumulativ Pareto (%)</text>`;
   svg += `</svg>`;
   el.innerHTML = svg;
 }
@@ -92,12 +91,12 @@ function renderHourlyChart(containerId, hourlyData) {
     const bh = (item.avg_delay_min / maxD) * chartH;
     const y = padT + chartH - bh;
     const isRush = (item.departure_hour >= 6 && item.departure_hour <= 9) || (item.departure_hour >= 16 && item.departure_hour <= 19);
-    const color = isRush ? "#d97706" : "#2563eb";
+    const color = isRush ? "#d97706" : "#1d4ed8";
     svg += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="3" fill="${color}"/>`;
     svg += `<text x="${x + w / 2}" y="${y - 3}" text-anchor="middle" font-size="8.5" fill="#0f172a">${item.avg_delay_min}</text>`;
     svg += `<text x="${x + w / 2}" y="${padT + chartH + 14}" text-anchor="middle" font-size="9" fill="#475569">${String(item.departure_hour).padStart(2, "0")}h</text>`;
   });
-  svg += `<text x="${padL}" y="12" font-size="10" fill="#475569">Întârziere medie (min) pe oră plecare • Portocaliu = ore de vârf</text>`;
+  svg += `<text x="${padL}" y="12" font-size="10" fill="#475569">Întârziere medie (min) pe ora plecării • Portocaliu = ore de vârf</text>`;
   svg += `</svg>`;
   el.innerHTML = svg;
 }

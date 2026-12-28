@@ -35,20 +35,19 @@ APP_PORT = int(os.getenv("APP_PORT", "8000"))
 EXTERNAL_API_TIMEOUT = float(os.getenv("EXTERNAL_API_TIMEOUT", "4.0"))
 EXTERNAL_API_RETRIES = int(os.getenv("EXTERNAL_API_RETRIES", "2"))
 WEATHER_CACHE_TTL_SECONDS = int(os.getenv("WEATHER_CACHE_TTL_SECONDS", "1800"))
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
 PROJECT_METADATA = {
     "name": "Predicția întârzierii trenurilor",
     "version": "1.0.0",
     "disclaimer": (
-        "Proiect studențesc academic (UNSTPB) – estimările sunt generate de un model "
-        "de Machine Learning pe baza datelor publice și meteo, nu reprezintă date oficiale CFR Călători sau ARF."
+        "Proiect studențesc UNSTPB – estimările sunt generate de un model de Machine Learning "
+        "pe baza datelor publice și meteo și nu reprezintă date oficiale CFR Călători sau ARF."
     ),
     "team": [
-        {"id": "RU1", "name": "Șova Ioan-Rareș", "role": "Manager de proiect & Dezvoltator Backend / DevOps"},
-        {"id": "RU2", "name": "Cosmulete Ion-Cosmin", "role": "Inginer Date & Machine Learning"},
-        {"id": "RU3", "name": "Babencu Cristian", "role": "Dezvoltator Frontend & UI/UX"},
-        {"id": "RU4", "name": "Constantin Calin", "role": "Analist de sistem, Arhitect BD & Inginer QA"},
+        {"name": "Șova Ioan-Rareș", "role": "Manager de proiect & Backend / DevOps"},
+        {"name": "Cosmulete Ion-Cosmin", "role": "Inginer Date & Machine Learning"},
+        {"name": "Babencu Cristian", "role": "Dezvoltator Frontend & UI/UX"},
+        {"name": "Constantin Calin", "role": "Analist de sistem, Baze de Date & QA"},
     ],
     "targets": {
         "min_clean_trips": 5000,

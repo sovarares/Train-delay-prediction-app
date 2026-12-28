@@ -1,4 +1,4 @@
-"""Strat de acces la baza de date SQLite (Activitatea D – Schema BD)."""
+"""Strat de acces și inițializare pentru baza de date SQLite."""
 
 import sqlite3
 from contextlib import contextmanager
@@ -173,16 +173,16 @@ def init_db(db_path: Optional[Path] = None) -> None:
                     tr["arrival_time"], tr["distance_km"], tr["stops_count"], tr["corridor_risk"],
                 ),
             )
-        # Seed initial anonymous GDPR tester feedback so dashboard reflects initial pilot (Activitatea T)
+
         existing_fb = conn.execute("SELECT COUNT(*) FROM feedback_gdpr").fetchone()[0]
         if existing_fb == 0:
             now = datetime.now(timezone.utc).isoformat()
             seed_feedback = [
-                (5, 5, 5, "student", "Foarte util pentru naveta București - Brașov, estimarea a fost la 2 minute distanță.", now),
-                (4, 4, 5, "navetist", "Interfață curată și rapidă pe mobil, alertele sunt ușor de setat.", now),
-                (5, 4, 5, "student", "Chatbot-ul răspunde rapid când întrebi de un tren anume.", now),
-                (4, 4, 4, "calator_ocazional", "Apreciez transparența și explicația factorilor meteo.", now),
-                (5, 5, 4, "navetist", "Dashboard-ul de rute și gări arată clar unde apar întârzierile.", now),
+                (5, 5, 5, "student", "Util pentru ruta București - Brașov, estimarea a fost foarte apropiată de realitate.", now),
+                (4, 4, 5, "navetist", "Interfață clară și ușor de folosit pe telefon, alertele se configurează rapid.", now),
+                (5, 4, 5, "student", "Asistentul răspunde imediat când întrebi de un tren anume.", now),
+                (4, 4, 4, "calator_ocazional", "Explicația factorilor meteo ajută să înțelegi de unde apare întârzierea.", now),
+                (5, 5, 4, "navetist", "Secțiunea de analiză pe gări și rute evidențiază bine zonele cu întârzieri frecvente.", now),
             ]
             conn.executemany(
                 """

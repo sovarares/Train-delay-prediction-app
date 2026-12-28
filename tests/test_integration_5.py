@@ -1,10 +1,10 @@
-"""Activitatea R (Milestone M5) – Cele 5 teste automate de integrare end-to-end.
+"""Suita celor 5 teste automate de integrare end-to-end.
 
-Rulează atât cu `pytest -v tests/test_integration_5.py`, cât și cu:
-`python -m unittest -v tests/test_integration_5.py`
+Rulează atât cu pytest, cât și cu unittest:
+    pytest -v tests/test_integration_5.py
+    python -m unittest -v tests/test_integration_5.py
 
-Folosește un server HTTP local real pe un port liber și o copie temporară a bazei de date
-pentru a nu altera datele de producție.
+Folosește un server HTTP local pe un port liber și o copie temporară a bazei de date SQLite.
 """
 
 import shutil
@@ -43,7 +43,7 @@ class TestIntegrationPlatform5(unittest.TestCase):
         shutil.rmtree(cls.tmp_dir, ignore_errors=True)
 
     def test_1_database_integrity_and_trains_api(self) -> None:
-        """Test 1/5 (M1 + K): Integritate BD >= 5.000 curse curate, API trenuri și contract OpenAPI."""
+        """Test 1/5: Integritate bază de date (>= 5.000 curse), API orar feroviar și contract OpenAPI."""
         health = requests.get(f"{self.base_url}/api/health", timeout=5)
         self.assertEqual(health.status_code, 200)
         h_json = health.json()
@@ -60,29 +60,30 @@ class TestIntegrationPlatform5(unittest.TestCase):
         self.assertEqual(openapi.status_code, 200)
         self.assertIn("/api/predict", openapi.json()["paths"])
 
-    def test_2_external_apis_resilience_and_m2_validation(self) -> None:
-        """Test 2/5 (M2 + R6): Validare >= 2 surse publice deschise și reziliență la simulare timeout."""
+    def test_2_external_apis_resilience_and_fallback(self) -> None:
+        """Test 2/5: Validare >= 2 surse publice deschise și reziliență la timeout (fallback SQLite)."""
         res = requests.get(
             f"{self.base_url}/api/external/validate?station=BUC&simulate_timeout=true",
             timeout=10,
         )
         self.assertEqual(res.status_code, 200)
         payload = res.json()
-        self.assertTrue(payload["m2_passed"])
+        self.assertTrue(payload["validation_passed"])
         self.assertGreaterEqual(payload["sources_configured"], 2)
         self.assertGreaterEqual(payload["sources_schema_valid"], 2)
         self.assertTrue(payload["simulate_timeout_mode"])
         self.assertGreaterEqual(len(payload["recent_logs"]), 1)
 
-    def test_3_ml_prediction_api_and_m3_metrics(self) -> None:
-        """Test 3/5 (M3 + J): MAE < 5 min, Acuratețe >= 80%, Pareto erori și sensibilitate meteo la predicție."""
+    def test_3_ml_prediction_api_and_model_metrics(self) -> None:
+        """Test 3/5: Performanță ML (MAE < 5 min, acuratețe >= 80%), Pareto și sensibilitate meteo."""
         analytics = requests.get(f"{self.base_url}/api/analytics/operator", timeout=5).json()
         ml = analytics["ml_evaluation"]
-        self.assertTrue(ml["m3_passed"])
+        self.assertTrue(ml["targets_met"])
         self.assertLess(ml["final_test_metrics"]["mae_minutes"], 5.0)
         self.assertGreaterEqual(ml["final_test_metrics"]["accuracy_within_5min_pct"], 80.0)
         self.assertGreaterEqual(ml["final_test_metrics"]["accuracy_severity_class_pct"], 80.0)
         self.assertGreaterEqual(len(ml["pareto_by_route"]), 5)
+        self.assertGreaterEqual(len(ml["pareto_by_hour"]), 5)
         self.assertGreaterEqual(len(analytics["stations_flow"]), 5)
 
         normal_pred = requests.get(
@@ -100,7 +101,7 @@ class TestIntegrationPlatform5(unittest.TestCase):
         )
 
     def test_4_alerts_subscription_and_trigger_flow(self) -> None:
-        """Test 4/5 (Activitatea O): Abonare alertă, declanșare automată pe scenariu meteo și marcare citit."""
+        """Test 4/5: Creare abonament alertă, declanșare pe scenariu meteo și marcare citit."""
         create_res = requests.post(
             f"{self.base_url}/api/alerts/subscriptions",
             json={"train_number": "IR 1631", "threshold_minutes": 8},
@@ -128,7 +129,7 @@ class TestIntegrationPlatform5(unittest.TestCase):
         self.assertTrue(del_res.json()["deleted"])
 
     def test_5_chatbot_gdpr_feedback_and_frontend_assets(self) -> None:
-        """Test 5/5 (Activitățile N, P, T): Chatbot conectat la ML, feedback anonim GDPR (>=4/5) și frontend web."""
+        """Test 5/5: Chatbot conectat la ML, feedback anonim GDPR (>= 4/5) și resurse frontend."""
         chat_train = requests.post(
             f"{self.base_url}/api/chat",
             json={"message": "Cât întârzie IR 1661?"},
@@ -151,7 +152,7 @@ class TestIntegrationPlatform5(unittest.TestCase):
                 "rating_accuracy": 5,
                 "rating_usability": 5,
                 "user_profile": "student",
-                "comment": "Test automat integrare GDPR",
+                "comment": "Test automat integrare",
             },
             timeout=5,
         )
@@ -163,7 +164,7 @@ class TestIntegrationPlatform5(unittest.TestCase):
 
         for asset in ("/", "/static/styles.css", "/static/app.js", "/static/charts.js", "/static/chatbot.js"):
             r = requests.get(f"{self.base_url}{asset}", timeout=5)
-            self.assertEqual(r.status_code, 200, f"Resursa frontend {asset} nu s-a încărcat.")
+            self.assertEqual(r.status_code, 200, f"Resursa frontend {asset} nu a putut fi încărcată.")
 
 
 if __name__ == "__main__":

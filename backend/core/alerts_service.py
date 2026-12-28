@@ -1,4 +1,4 @@
-"""Activitatea O – Sistem de alerte și notificări automate privind întârzierile."""
+"""Serviciu pentru abonamente de alerte, evaluarea pragurilor și scenarii meteo simulate."""
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,11 +12,11 @@ SIMULATION_PRESETS = {
     "normal": None,
     "ploaie_torentiala": {
         "temperature_c": 11.0,
-        "precipitation_mm": 22.0,
-        "wind_speed_kmh": 42.0,
+        "precipitation_mm": 24.0,
+        "wind_speed_kmh": 44.0,
         "snow_cm": 0.0,
-        "visibility_km": 2.2,
-        "condition_label": "Ploaie torențială (scenariu simulat)",
+        "visibility_km": 2.0,
+        "condition_label": "Ploaie torențială (simulare)",
     },
     "viscol_iarna": {
         "temperature_c": -9.5,
@@ -24,7 +24,7 @@ SIMULATION_PRESETS = {
         "wind_speed_kmh": 58.0,
         "snow_cm": 14.0,
         "visibility_km": 1.2,
-        "condition_label": "Viscol & ninsoare abundentă (scenariu simulat)",
+        "condition_label": "Viscol și ninsoare abundentă (simulare)",
     },
     "canicula": {
         "temperature_c": 37.5,
@@ -32,7 +32,7 @@ SIMULATION_PRESETS = {
         "wind_speed_kmh": 14.0,
         "snow_cm": 0.0,
         "visibility_km": 9.5,
-        "condition_label": "Caniculă extremă – restricții viteză șină (scenariu simulat)",
+        "condition_label": "Caniculă extremă – restricții de viteză pe șină (simulare)",
     },
 }
 
@@ -46,7 +46,7 @@ def create_subscription(
 ) -> Dict[str, Any]:
     train = get_train(train_number, db_path)
     if not train:
-        raise ValueError(f"Trenul '{train_number}' nu există.")
+        raise ValueError(f"Trenul '{train_number}' nu există în catalog.")
     if threshold_minutes < 1 or threshold_minutes > 120:
         raise ValueError("Pragul de alertă trebuie să fie între 1 și 120 minute.")
 
@@ -62,7 +62,7 @@ def create_subscription(
                 train["train_number"],
                 float(threshold_minutes),
                 channel,
-                label or f"{train['train_number']} ({train['origin_name']} → {train['destination_name']})",
+                label or f"{train['train_number']} ({train['origin_name']} -> {train['destination_name']})",
                 now,
             ),
         )
@@ -103,7 +103,7 @@ def evaluate_alerts(
     scenario: str = "normal",
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Evaluează toate abonamentele active față de predicția ML curentă (sau un scenariu meteo demo)."""
+    """Evaluează abonamentele active față de predicția curentă sau un scenariu meteo simulat."""
     weather_override = SIMULATION_PRESETS.get(scenario)
     subs = list_subscriptions(db_path)
     triggered = []
@@ -118,8 +118,8 @@ def evaluate_alerts(
         if delay_min >= threshold:
             sev_label = pred["prediction"]["severity"]["label"]
             msg = (
-                f"ALERTĂ {sub['train_number']} ({pred['train']['origin_name']} → {pred['train']['destination_name']}): "
-                f"întârziere estimată de {delay_min} min (prag setat: {threshold} min). "
+                f"Alertă {sub['train_number']} ({pred['train']['origin_name']} -> {pred['train']['destination_name']}): "
+                f"întârziere estimată de {delay_min} min (prag: {threshold} min). "
                 f"Sosire estimată: {pred['train']['estimated_arrival']}. "
                 f"Meteo: {pred['weather']['condition_label']}."
             )
@@ -133,7 +133,9 @@ def evaluate_alerts(
                     """,
                     (sub["id"], sub["train_number"], delay_min, threshold, sev_label, msg, now),
                 )
-                notif = dict(conn.execute("SELECT * FROM alert_notifications WHERE id = ?", (cur.lastrowid,)).fetchone())
+                notif = dict(
+                    conn.execute("SELECT * FROM alert_notifications WHERE id = ?", (cur.lastrowid,)).fetchone()
+                )
             triggered.append(notif)
 
     return {

@@ -1,8 +1,4 @@
-"""Server HTTP fallback (biblioteca standard Python) – exact același contract REST & OpenAPI ca FastAPI.
-
-Permite rularea imediată a întregii aplicații și a testelor de integrare chiar și într-un mediu
-în care FastAPI/Uvicorn nu au fost instalate încă.
-"""
+"""Server HTTP fallback bazat pe biblioteca standard Python, cu același contract REST ca FastAPI."""
 
 import json
 import mimetypes
@@ -38,28 +34,33 @@ OPENAPI_SPEC = {
     "info": {
         "title": "Predicția Întârzierii Trenurilor – API REST",
         "version": PROJECT_METADATA["version"],
-        "description": "Contract OpenAPI 3.1 pentru platforma de predicție a întârzierilor feroviare.",
+        "description": "Contract OpenAPI 3.1 pentru estimarea întârzierilor feroviare în România.",
     },
     "paths": {
-        "/api/health": {"get": {"summary": "Stare sistem & metadate proiect"}},
-        "/api/stations": {"get": {"summary": "Lista gărilor din România (cu coordonate GPS)"}},
-        "/api/trains": {"get": {"summary": "Căutare trenuri după rută, tip sau operator"}},
+        "/api/health": {"get": {"tags": ["Sistem"], "summary": "Starea sistemului și metrici generale"}},
+        "/api/stations": {"get": {"tags": ["Orar Feroviar"], "summary": "Lista gărilor feroviare"}},
+        "/api/trains": {"get": {"tags": ["Orar Feroviar"], "summary": "Căutare trenuri după rută sau filtru"}},
         "/api/predict": {
-            "get": {"summary": "Predicție întârziere ML pentru un tren"},
-            "post": {"summary": "Predicție întârziere ML cu parametri opționali"},
+            "get": {"tags": ["Predicție ML"], "summary": "Estimare întârziere pentru un tren (GET)"},
+            "post": {"tags": ["Predicție ML"], "summary": "Estimare întârziere cu parametri avansați (POST)"},
         },
-        "/api/external/validate": {"get": {"summary": "Validare flux live >= 2 surse publice (M2)"}},
+        "/api/external/validate": {
+            "get": {"tags": ["Surse de Date Live"], "summary": "Verificare conectivitate surse publice externe"}
+        },
         "/api/alerts/subscriptions": {
-            "get": {"summary": "Lista abonamentelor de alerte"},
-            "post": {"summary": "Creare abonament alertă (O)"},
+            "get": {"tags": ["Alerte"], "summary": "Lista abonamentelor active de alerte"},
+            "post": {"tags": ["Alerte"], "summary": "Creare abonament de alertă"},
         },
-        "/api/alerts/evaluate": {"post": {"summary": "Evaluare alerte & simulare scenarii meteo"}},
-        "/api/alerts/notifications": {"get": {"summary": "Lista notificărilor generate"}},
-        "/api/chat": {"post": {"summary": "Asistent conversațional chatbot (P)"}},
-        "/api/analytics/operator": {"get": {"summary": "Dashboard operatori feroviari, ML & Pareto (J)"}},
+        "/api/alerts/evaluate": {"post": {"tags": ["Alerte"], "summary": "Evaluare alerte și simulare scenarii meteo"}},
+        "/api/alerts/notifications": {"get": {"tags": ["Alerte"], "summary": "Lista notificărilor generate"}},
+        "/api/alerts/notifications/read": {"post": {"tags": ["Alerte"], "summary": "Marcare notificări ca citite"}},
+        "/api/chat": {"post": {"tags": ["Chatbot"], "summary": "Interogare asistent conversațional"}},
+        "/api/analytics/operator": {
+            "get": {"tags": ["Analiză Operatori"], "summary": "Dashboard operațional și evaluare ML"}
+        },
         "/api/feedback": {
-            "get": {"summary": "Sumar evaluare utilizatori GDPR (T)"},
-            "post": {"summary": "Trimitere chestionar anonim GDPR (T)"},
+            "get": {"tags": ["Feedback"], "summary": "Rezumat evaluări anonime"},
+            "post": {"tags": ["Feedback"], "summary": "Trimitere feedback anonim (GDPR)"},
         },
     },
 }
@@ -115,7 +116,7 @@ class RailAPIHandler(BaseHTTPRequestHandler):
         dbp = self.db_path
 
         try:
-            if path == "/" or path == "/index.html":
+            if path in ("/", "/index.html"):
                 self._send_file(FRONTEND_DIR / "index.html")
                 return
             if path.startswith("/static/"):
@@ -134,7 +135,7 @@ class RailAPIHandler(BaseHTTPRequestHandler):
                     "<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;}"
                     "pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto;}</style></head>"
                     "<body><h1>OpenAPI 3.1 – Predicția Întârzierii Trenurilor</h1>"
-                    "<p>Pentru Swagger UI interactiv complet, instalați dependențele din <code>requirements.txt</code> (FastAPI + Uvicorn).</p>"
+                    "<p>Pentru Swagger UI interactiv, instalați dependențele din <code>requirements.txt</code>.</p>"
                     f"<pre>{json.dumps(OPENAPI_SPEC, indent=2, ensure_ascii=False)}</pre></body></html>"
                 ).encode("utf-8")
                 self.send_response(200)
@@ -279,5 +280,5 @@ def start_stdlib_server(host: str = APP_HOST, port: int = APP_PORT, db_path: Opt
 
 if __name__ == "__main__":
     srv = start_stdlib_server()
-    print(f"Server fallback pornit pe http://localhost:{APP_PORT}")
+    print(f"Server HTTP pornit pe http://localhost:{APP_PORT}")
     srv.serve_forever()

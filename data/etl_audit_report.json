@@ -1,23 +1,27 @@
 {
-  "milestone": "M1 – Bază de date constituită",
-  "generated_at": "2026-12-28T13:37:09.306050+00:00",
-  "raw_records": 5567,
+  "generated_at": "2026-12-28T14:01:44.836220+00:00",
+  "raw_records": 5762,
   "duplicates_removed": 140,
   "outliers_removed": 35,
   "missing_values_imputed": 95,
   "remaining_missing_values": 0,
-  "clean_records_loaded": 5392,
+  "clean_records_loaded": 5587,
   "target_min_records": 5000,
-  "m1_passed": true,
+  "validation_passed": true,
   "delay_summary": {
-    "mean_min": 18.77,
-    "median_min": 17.1,
-    "p90_min": 31.3,
-    "max_min": 62.2
+    "mean_min": 14.94,
+    "median_min": 8.3,
+    "p90_min": 41.04,
+    "max_min": 110.0
   },
   "severity_counts": {
-    "Mare": 3557,
-    "Moderată": 1775,
-    "La timp": 60
+    "La timp": 2005,
+    "Moderată": 1830,
+    "Mare": 1752
+  },
+  "normal_weather_distribution_pct": {
+    "La timp": 49.4,
+    "Moderată": 31.5,
+    "Mare": 19.1
   }
 }

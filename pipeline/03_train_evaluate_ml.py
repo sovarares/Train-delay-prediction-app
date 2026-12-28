@@ -1,10 +1,14 @@
-"""Activitățile G, H, I, J (Milestone M3) – EDA, Feature Engineering, Antrenare & Evaluare ML.
+"""Feature engineering, antrenare comparativă și evaluare modele ML.
 
-Acoperă integral livrabilele din Planul de Calitate și Lista de Activități:
-- Activitatea G: Feature engineering (oră, ciclicitate sin/cos, rută, meteo sever, istoric) + split train/val/test
-- Activitatea H: Modele baseline – Regresie Liniară și Random Forest
-- Activitatea I: Modele avansate – XGBoost (dacă instalat) / HistGradientBoosting & Rețea Neuronală (MLP) cu 5-fold CV & tuning
-- Activitatea J (M3): Evaluare independentă pe setul de test (MAE < 5 min, Acuratețe >= 80%) + Analiză Pareto a erorilor pe rute și ore
+Antrenează și compară prin validare încrucișată (5-fold CV) și split train/val/test:
+- Regresie Liniară
+- Random Forest
+- MLP
+- XGBoost (sau HistGradientBoosting dacă xgboost nu este instalat)
+
+Exportă modelul cu cea mai mică eroare MAE pe validare în `models/best_model.joblib`
+și raportul complet (metrici + analiză Pareto pe rute și intervale orare) în
+`models/evaluation_report.json`.
 """
 
 import json
@@ -65,25 +69,17 @@ def add_engineered_features(df: pd.DataFrame) -> pd.DataFrame:
     out["hour_sin"] = np.sin(2.0 * np.pi * out["departure_hour"] / 24.0)
     out["hour_cos"] = np.cos(2.0 * np.pi * out["departure_hour"] / 24.0)
     out["weather_severity_index"] = (
-        0.4 * out["precipitation_mm"]
-        + 1.5 * out["snow_cm"]
-        + np.maximum(0.0, out["wind_speed_kmh"] - 30.0) * 0.25
-        + np.maximum(0.0, 4.0 - out["visibility_km"]) * 1.2
+        0.55 * out["precipitation_mm"]
+        + 1.85 * out["snow_cm"]
+        + np.maximum(0.0, out["wind_speed_kmh"] - 30.0) * 0.35
+        + np.maximum(0.0, 4.0 - out["visibility_km"]) * 1.6
     )
     out["extreme_temp_flag"] = ((out["temperature_c"] < -7.0) | (out["temperature_c"] > 33.0)).astype(int)
     return out
 
 
 def to_severity_label(values: np.ndarray) -> np.ndarray:
-    labels = []
-    for v in values:
-        if v <= 5.0:
-            labels.append("La timp")
-        elif v <= 15.0:
-            labels.append("Moderată")
-        else:
-            labels.append("Mare")
-    return np.array(labels)
+    return np.where(values <= 5.0, "La timp", np.where(values <= 15.0, "Moderată", "Mare"))
 
 
 def evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
@@ -117,6 +113,7 @@ def compute_pareto(df_eval: pd.DataFrame, group_col: str, top_n: int = 8) -> lis
     total_err = float(grouped["total_abs_error"].sum()) or 1.0
     grouped["error_share_pct"] = (grouped["total_abs_error"] / total_err) * 100.0
     grouped["cumulative_pct"] = grouped["error_share_pct"].cumsum()
+
     records = []
     for _, r in grouped.head(top_n).iterrows():
         records.append({
@@ -136,7 +133,7 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
     conn.close()
 
     if len(df) < 5000:
-        raise RuntimeError(f"Baza de date are doar {len(df)} curse (< 5.000). Rulați pipeline-ul ETL mai întâi.")
+        raise RuntimeError(f"Baza de date are doar {len(df)} curse (< 5.000). Rulează etapa ETL mai întâi.")
 
     df = add_engineered_features(df)
     df["route_label"] = df["origin_code"] + " -> " + df["destination_code"]
@@ -144,8 +141,7 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
     X = df[NUMERIC_FEATURES + CATEGORICAL_FEATURES]
     y = df["delay_minutes"].values
 
-    # Split 70% train / 15% validation / 15% test (Plan calitate punct 4)
-    X_train_val, X_test, y_train_val, y_test, idx_tv, idx_test = train_test_split(
+    X_train_val, X_test, y_train_val, y_test, _, idx_test = train_test_split(
         X, y, df.index.values, test_size=0.15, random_state=42
     )
     X_train, X_val, y_train, y_val = train_test_split(
@@ -160,19 +156,36 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
     )
 
     candidates = [
-        ("Regresie Liniară (Baseline H)", "baseline", LinearRegression()),
+        ("Regresie Liniară", "baseline", LinearRegression()),
         (
-            "Random Forest (Baseline H)",
+            "Random Forest",
             "baseline",
-            RandomForestRegressor(n_estimators=120, max_depth=14, min_samples_leaf=3, random_state=42, n_jobs=-1),
+            RandomForestRegressor(n_estimators=140, max_depth=14, min_samples_leaf=3, random_state=42, n_jobs=-1),
         ),
         (
-            "Rețea Neuronală MLP (Avansat I)",
+            "MLP",
             "advanced",
-            MLPRegressor(hidden_layer_sizes=(64, 32), max_iter=250, early_stopping=True, random_state=42),
+            MLPRegressor(hidden_layer_sizes=(64, 32), max_iter=300, early_stopping=True, random_state=42),
         ),
-        (
-            "Gradient Boosting Optimizat (Avansat I)",
+    ]
+
+    if HAS_XGBOOST:
+        candidates.append((
+            "XGBoost",
+            "advanced",
+            XGBRegressor(
+                n_estimators=280,
+                learning_rate=0.05,
+                max_depth=5,
+                subsample=0.85,
+                colsample_bytree=0.85,
+                random_state=42,
+                n_jobs=-1,
+            ),
+        ))
+    else:
+        candidates.append((
+            "Gradient Boosting",
             "advanced",
             HistGradientBoostingRegressor(
                 learning_rate=0.05,
@@ -181,22 +194,6 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
                 min_samples_leaf=18,
                 l2_regularization=1.0,
                 random_state=42,
-            ),
-        ),
-    ]
-
-    if HAS_XGBOOST:
-        candidates.append((
-            "XGBoost Optimizat (Avansat I)",
-            "advanced",
-            XGBRegressor(
-                n_estimators=260,
-                learning_rate=0.05,
-                max_depth=5,
-                subsample=0.85,
-                colsample_bytree=0.85,
-                random_state=42,
-                n_jobs=-1,
             ),
         ))
 
@@ -227,12 +224,10 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
             best_model_name = name
             best_model_pipe = pipe
 
-    # Re-antrenam modelul castigator pe train+val si evaluam independent pe setul de test (Activitatea J)
     best_model_pipe.fit(X_train_val, y_train_val)
     y_test_pred = np.clip(best_model_pipe.predict(X_test), 0.0, 120.0)
     final_test_metrics = evaluate_predictions(y_test, y_test_pred)
 
-    # Analiza Pareto a erorilor pe rute si pe ore (Activitatea J - Plan Calitate)
     df_test_eval = df.loc[idx_test].copy()
     df_test_eval["predicted_delay"] = y_test_pred
     df_test_eval["abs_error"] = np.abs(df_test_eval["delay_minutes"] - df_test_eval["predicted_delay"])
@@ -241,14 +236,17 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
     df_test_eval["hour_bucket"] = df_test_eval["departure_hour"].apply(lambda h: f"{int(h):02d}:00-{int(h):02d}:59")
     pareto_hours = compute_pareto(df_test_eval, "hour_bucket", top_n=8)
 
-    # Analiza erori pe conditii meteo (Activitatea J, T2)
     df_test_eval["weather_regime"] = np.where(
         df_test_eval["snow_cm"] > 0.5,
         "Ninsoare",
         np.where(
             df_test_eval["precipitation_mm"] > 5.0,
             "Ploaie moderată/intensă",
-            np.where(df_test_eval["wind_speed_kmh"] > 35.0, "Vânt puternic", "Vreme favorabilă"),
+            np.where(
+                (df_test_eval["temperature_c"] > 33.0) | (df_test_eval["temperature_c"] < -7.0),
+                "Temperaturi extreme",
+                np.where(df_test_eval["wind_speed_kmh"] > 35.0, "Vânt puternic", "Vreme favorabilă"),
+            ),
         ),
     )
     weather_errors = (
@@ -259,6 +257,7 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
             avg_delay=("delay_minutes", "mean"),
         )
         .reset_index()
+        .sort_values("avg_delay", ascending=False)
     )
     weather_error_list = [
         {
@@ -270,7 +269,6 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
         for _, r in weather_errors.iterrows()
     ]
 
-    # Salvare model & raport evaluare
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     bundle = {
         "pipeline": best_model_pipe,
@@ -282,14 +280,13 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
     }
     joblib.dump(bundle, MODEL_PATH)
 
-    m3_passed = (
+    targets_met = (
         final_test_metrics["mae_minutes"] < 5.0
         and final_test_metrics["accuracy_within_5min_pct"] >= 80.0
         and final_test_metrics["accuracy_severity_class_pct"] >= 80.0
     )
 
     report = {
-        "milestone": "M3 – Model ML validat (MAE < 5 min, Acuratețe >= 80%)",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "dataset_splits": {
             "total_trips": int(len(df)),
@@ -303,7 +300,7 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
             "max_mae_minutes": 5.0,
             "min_accuracy_pct": 80.0,
         },
-        "m3_passed": m3_passed,
+        "targets_met": targets_met,
         "model_benchmarks": benchmarks,
         "pareto_by_route": pareto_routes,
         "pareto_by_hour": pareto_hours,
@@ -311,11 +308,13 @@ def train_and_evaluate(db_path: Path = DB_PATH) -> dict:
     }
 
     EVAL_REPORT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[Activitatea G-J / M3] Model selectat: {best_model_name}")
-    print(f"                       Test MAE = {final_test_metrics['mae_minutes']} min (< 5 min)")
-    print(f"                       Acuratețe ±5 min = {final_test_metrics['accuracy_within_5min_pct']}% (>= 80%)")
-    print(f"                       Acuratețe clase severitate = {final_test_metrics['accuracy_severity_class_pct']}% (>= 80%)")
-    print(f"                       R² = {final_test_metrics['r2_score']} | M3 PASSED = {m3_passed}")
+    print(f"[ML] Model selectat: {best_model_name}")
+    print(
+        f"[ML] Test MAE = {final_test_metrics['mae_minutes']} min | "
+        f"Acc +/-5 min = {final_test_metrics['accuracy_within_5min_pct']}% | "
+        f"Acc clase = {final_test_metrics['accuracy_severity_class_pct']}% | "
+        f"R2 = {final_test_metrics['r2_score']}"
+    )
     return report
 
 

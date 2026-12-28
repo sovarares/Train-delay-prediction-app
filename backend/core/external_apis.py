@@ -1,11 +1,11 @@
-"""Activitatea L (Milestone M2) – Strat Adapter pentru >= 2 API-uri publice deschise.
+"""Strat adapter rezilient pentru sursele publice de date meteo și feroviare.
 
-Surse publice integrate (fără chei API obligatorii):
-1. Open-Meteo Forecast API (meteo live pe coordonatele GPS ale gărilor din România)
-   + backup automat pe wttr.in (strategia R6 din Planul de Risc).
-2. data.gov.ro CKAN Open Data API (catalog național de date deschise feroviare / mersul trenurilor).
+Surse publice integrate (fără chei API):
+1. Open-Meteo Forecast API (vremea curentă pe coordonatele GPS ale gărilor),
+   cu backup automat pe wttr.in.
+2. data.gov.ro CKAN API (seturi publice deschise din domeniul feroviar).
 
-Include: retry cu backoff, timeout configurabil, validare schemă JSON, jurnalizare
+Include retry cu backoff, timeout configurabil, validarea schemei JSON, jurnalizare
 în tabela `external_api_logs` și cache local în SQLite (`weather_cache`).
 """
 
@@ -18,7 +18,6 @@ from typing import Any, Dict, Optional, Tuple
 import requests
 
 from backend.config import (
-    DB_PATH,
     EXTERNAL_API_RETRIES,
     EXTERNAL_API_TIMEOUT,
     WEATHER_CACHE_TTL_SECONDS,
@@ -100,7 +99,7 @@ def _request_json_with_retry(
             elapsed = (time.perf_counter() - start) * 1000.0
             if isinstance(data, dict):
                 return data, elapsed, None
-            last_err = "Răspuns JSON neașteptat (nu este obiect dict)"
+            last_err = "Răspuns JSON neașteptat"
         except Exception as exc:
             last_err = str(exc)
             if attempt < retries:
@@ -115,7 +114,7 @@ def _validate_weather_schema(data: Dict[str, Any]) -> bool:
 
 
 def _deterministic_seasonal_fallback(station_code: str) -> Dict[str, Any]:
-    """Valori meteo de rezervă realiste (cache offline) bazate pe luna curentă și regiune."""
+    """Valori meteo de rezervă calculate pe baza lunii și regiunii gării."""
     st = STATIONS_BY_CODE.get(station_code, {"region": "Sud"})
     month = datetime.now().month
     base_temp = {
@@ -128,7 +127,7 @@ def _deterministic_seasonal_fallback(station_code: str) -> Dict[str, Any]:
     precip = 2.0 if month in (11, 12, 1, 2, 5) else 0.0
     return {
         "station_code": station_code,
-        "source": "local_db_cache_fallback",
+        "source": "Cache local SQLite (fallback)",
         "temperature_c": temp,
         "precipitation_mm": precip,
         "wind_speed_kmh": 14.5,
@@ -150,7 +149,7 @@ def _get_cached_weather(station_code: str, db_path: Optional[Path] = None) -> Op
         fetched = datetime.fromisoformat(item["fetched_at"])
         age = (datetime.now(timezone.utc) - fetched).total_seconds()
         if age <= WEATHER_CACHE_TTL_SECONDS:
-            item["is_live"] = item["source"] != "local_db_cache_fallback"
+            item["is_live"] = "fallback" not in item["source"].lower()
             item["from_cache"] = True
             return item
     except Exception:
@@ -187,7 +186,7 @@ def fetch_weather_for_station(
     simulate_timeout: bool = False,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Preia vremea live pentru o gară din România: Open-Meteo -> wttr.in -> Cache BD."""
+    """Preia vremea curentă pentru o gară: Open-Meteo -> wttr.in -> cache local."""
     code = station_code.upper()
     if code not in STATIONS_BY_CODE:
         code = "BUC"
@@ -198,7 +197,6 @@ def fetch_weather_for_station(
         if cached:
             return cached
 
-    # Sursa 1: Open-Meteo Forecast API (public, gratuit, fara cheie API)
     om_url = (
         f"https://api.open-meteo.com/v1/forecast?latitude={st['lat']}&longitude={st['lon']}"
         "&current=temperature_2m,precipitation,wind_speed_10m,snowfall,weather_code"
@@ -207,7 +205,7 @@ def fetch_weather_for_station(
     if not simulate_timeout:
         payload, latency, err = _request_json_with_retry(om_url)
     else:
-        payload, latency, err = None, 15.0, "Simulated timeout (test R6)"
+        payload, latency, err = None, 15.0, "Timeout simulat"
 
     if payload and isinstance(payload.get("current"), dict):
         cur = payload["current"]
@@ -232,12 +230,11 @@ def fetch_weather_for_station(
 
     _log_api_call("Open-Meteo API", om_url, "FALLBACK", latency, True, err or "Schemă invalidă", db_path)
 
-    # Sursa 1B (backup meteo din Plan Risc R6): wttr.in JSON API
     wttr_url = f"https://wttr.in/{st['lat']},{st['lon']}?format=j1"
     if not simulate_timeout:
         w_payload, w_latency, w_err = _request_json_with_retry(wttr_url, retries=1)
     else:
-        w_payload, w_latency, w_err = None, 10.0, "Simulated timeout (test R6)"
+        w_payload, w_latency, w_err = None, 10.0, "Timeout simulat"
 
     if w_payload and w_payload.get("current_condition"):
         cc = w_payload["current_condition"][0]
@@ -269,7 +266,6 @@ def fetch_weather_for_station(
 
     _log_api_call("wttr.in Backup API", wttr_url, "FALLBACK", w_latency, True, w_err or "Indisponibil", db_path)
 
-    # Fallback final: cache BD local (reziliență R6)
     fallback = _deterministic_seasonal_fallback(code)
     fallback["from_cache"] = True
     _save_weather_cache(fallback, db_path)
@@ -280,12 +276,12 @@ def fetch_public_rail_open_data(
     simulate_timeout: bool = False,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Sursa 2 (M2): Interoghează portalul public data.gov.ro CKAN pentru seturi feroviare (mers trenuri / CFR)."""
+    """Interoghează portalul data.gov.ro CKAN pentru seturi deschise din domeniul feroviar."""
     url = "https://data.gov.ro/api/3/action/package_search?q=trenuri+OR+feroviar&rows=5"
     if not simulate_timeout:
         payload, latency, err = _request_json_with_retry(url, retries=1)
     else:
-        payload, latency, err = None, 12.0, "Simulated timeout (test R6)"
+        payload, latency, err = None, 12.0, "Timeout simulat"
 
     if payload and payload.get("success") and isinstance(payload.get("result"), dict):
         results = payload["result"].get("results", [])
@@ -310,7 +306,7 @@ def fetch_public_rail_open_data(
 
     _log_api_call("data.gov.ro Rail API", url, "FALLBACK", latency, True, err or "Offline", db_path)
     return {
-        "source": "data.gov.ro / Infofer GTFS (cache local validat)",
+        "source": "data.gov.ro / GTFS feroviar (cache local)",
         "status": "cache_fallback",
         "datasets_count": 3,
         "sample_datasets": [
@@ -337,7 +333,7 @@ def validate_live_data_flow(
     simulate_timeout: bool = False,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Rulează verificarea completă a fluxului de date live pentru Milestone M2 (>= 2 surse publice)."""
+    """Verifică conectivitatea, validitatea JSON și mecanismele de fallback ale surselor externe."""
     weather = fetch_weather_for_station(
         station_code, force_refresh=True, simulate_timeout=simulate_timeout, db_path=db_path
     )
@@ -365,7 +361,7 @@ def validate_live_data_flow(
         },
         {
             "id": "source_2_rail",
-            "name": "API Public Mersul Trenurilor / Date Feroviare (data.gov.ro)",
+            "name": "API Public Date Feroviare (data.gov.ro CKAN)",
             "active_provider": rail["source"],
             "status": "LIVE" if rail["status"] == "live" else "CACHE_FALLBACK",
             "schema_valid": rail["datasets_count"] > 0 and rail["local_catalog_trains"] >= 30,
@@ -379,12 +375,11 @@ def validate_live_data_flow(
 
     valid_sources = sum(1 for s in sources if s["schema_valid"])
     return {
-        "milestone": "M2 – Flux de date validat (>= 2 surse publice deschise)",
         "sources_configured": len(sources),
         "sources_schema_valid": valid_sources,
         "resilience_mechanisms": ["adapter_layer", "retry_with_backoff", "timeout_guard", "sqlite_local_cache"],
         "simulate_timeout_mode": simulate_timeout,
-        "m2_passed": valid_sources >= 2,
+        "validation_passed": valid_sources >= 2,
         "sources": sources,
         "recent_logs": [dict(r) for r in logs],
     }

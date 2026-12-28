@@ -1,4 +1,4 @@
-"""Serviciu de inferență ML și explicații pentru predicția întârzierilor (Activitatea Q)."""
+"""Serviciu de inferență ML și generare a factorilor explicabili pentru întârzieri."""
 
 import json
 from datetime import datetime, timedelta
@@ -9,20 +9,23 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from backend.config import DB_PATH, EVAL_REPORT_PATH, MODEL_PATH
+from backend.config import EVAL_REPORT_PATH, MODEL_PATH
 from backend.core.database import db_session, get_train
 from backend.core.external_apis import fetch_weather_for_station
 
 
 _MODEL_CACHE: Optional[Dict[str, Any]] = None
+_MODEL_MTIME: Optional[float] = None
 
 
 def load_model_bundle() -> Dict[str, Any]:
-    global _MODEL_CACHE
-    if _MODEL_CACHE is None:
-        if not MODEL_PATH.exists():
-            raise FileNotFoundError(f"Modelul ML nu există la {MODEL_PATH}. Rulați pipeline/03_train_evaluate_ml.py.")
+    global _MODEL_CACHE, _MODEL_MTIME
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(f"Modelul ML nu există la {MODEL_PATH}. Rulează pipeline/03_train_evaluate_ml.py.")
+    mtime = MODEL_PATH.stat().st_mtime
+    if _MODEL_CACHE is None or _MODEL_MTIME != mtime:
         _MODEL_CACHE = joblib.load(MODEL_PATH)
+        _MODEL_MTIME = mtime
     return _MODEL_CACHE
 
 
@@ -34,10 +37,10 @@ def load_evaluation_report() -> Dict[str, Any]:
 
 def _classify_severity(delay_min: float) -> Dict[str, str]:
     if delay_min <= 5.0:
-        return {"label": "La timp", "code": "on_time", "color": "#16a34a"}
+        return {"label": "La timp", "code": "on_time", "color": "#15803d"}
     if delay_min <= 15.0:
-        return {"label": "Întârziere moderată", "code": "moderate", "color": "#d97706"}
-    return {"label": "Întârziere mare", "code": "severe", "color": "#dc2626"}
+        return {"label": "Întârziere moderată", "code": "moderate", "color": "#b45309"}
+    return {"label": "Întârziere mare", "code": "severe", "color": "#b91c1c"}
 
 
 def _estimate_arrival_time(scheduled_arrival: str, delay_min: float) -> str:
@@ -64,7 +67,7 @@ def _get_recent_train_delay(train_number: str, db_path: Optional[Path] = None) -
         ).fetchone()
     if row and row["avg_d"] is not None:
         return round(float(row["avg_d"]), 1)
-    return 4.0
+    return 3.0
 
 
 def _build_explanations(
@@ -72,12 +75,11 @@ def _build_explanations(
     weather: Dict[str, Any],
     dep_hour: int,
     prev_delay: float,
-    predicted_delay: float,
 ) -> List[Dict[str, str]]:
     factors = []
     if weather["snow_cm"] >= 1.0:
         factors.append({
-            "factor": "Ninsoare / polei pe traseu",
+            "factor": "Ninsoare sau polei pe traseu",
             "impact": "Ridicat",
             "detail": f"Strat/ninsoare {weather['snow_cm']} cm la {weather['temperature_c']}°C.",
         })
@@ -104,7 +106,7 @@ def _build_explanations(
         factors.append({
             "factor": "Interval orar de vârf",
             "impact": "Mediu",
-            "detail": f"Plecare la ora {train['departure_time']} – trafic intens de navetiști și trenuri.",
+            "detail": f"Plecare la ora {train['departure_time']} – trafic intens pe magistrală.",
         })
     if train["distance_km"] >= 400 or train["corridor_risk"] >= 1.25:
         factors.append({
@@ -133,7 +135,7 @@ def predict_train_delay(
     weather_override: Optional[Dict[str, Any]] = None,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Calculează predicția de întârziere în minute pentru un tren dat."""
+    """Estimează întârzierea (minute), intervalul de încredere și factorii relevanți pentru un tren."""
     train = get_train(train_number, db_path)
     if not train:
         raise ValueError(f"Trenul '{train_number}' nu a fost găsit în baza de date.")
@@ -148,7 +150,11 @@ def predict_train_delay(
 
     weather = fetch_weather_for_station(train["origin_code"], db_path=db_path)
     if weather_override:
-        weather = {**weather, **weather_override, "source": weather_override.get("source", "Scenariu meteo simulat (demo)")}
+        weather = {
+            **weather,
+            **weather_override,
+            "source": weather_override.get("source", "Scenariu meteo simulat"),
+        }
 
     dep_hour = int(train["departure_time"].split(":")[0])
     dow = dt_obj.weekday()
@@ -158,10 +164,10 @@ def predict_train_delay(
     prev_delay = _get_recent_train_delay(train["train_number"], db_path)
 
     weather_sev_idx = (
-        0.4 * float(weather["precipitation_mm"])
-        + 1.5 * float(weather["snow_cm"])
-        + max(0.0, float(weather["wind_speed_kmh"]) - 30.0) * 0.25
-        + max(0.0, 4.0 - float(weather["visibility_km"])) * 1.2
+        0.55 * float(weather["precipitation_mm"])
+        + 1.85 * float(weather["snow_cm"])
+        + max(0.0, float(weather["wind_speed_kmh"]) - 30.0) * 0.35
+        + max(0.0, 4.0 - float(weather["visibility_km"])) * 1.6
     )
     extreme_temp = 1 if (float(weather["temperature_c"]) < -7.0 or float(weather["temperature_c"]) > 33.0) else 0
 
@@ -198,7 +204,6 @@ def predict_train_delay(
     ci_high = round(predicted_delay + mae, 1)
     severity = _classify_severity(predicted_delay)
 
-    # Probabilitate estimată ca trenul să întârzie > 5 minute (sigmoidă calibrată pe MAE)
     prob_delay_gt5 = round(float(100.0 / (1.0 + np.exp(-(predicted_delay - 5.0) / max(1.5, mae)))), 1)
 
     return {
@@ -236,5 +241,5 @@ def predict_train_delay(
             "visibility_km": weather["visibility_km"],
             "condition_label": weather["condition_label"],
         },
-        "contributing_factors": _build_explanations(train, weather, dep_hour, prev_delay, predicted_delay),
+        "contributing_factors": _build_explanations(train, weather, dep_hour, prev_delay),
     }

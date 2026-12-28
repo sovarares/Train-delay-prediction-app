@@ -1,9 +1,9 @@
-"""Serviciu de analiză pentru Operatori Feroviari, Audit Calitate și Feedback GDPR."""
+"""Serviciu de analiză operațională (flux gări, rute, operatori) și feedback anonim GDPR."""
 
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from backend.config import ETL_AUDIT_PATH, PROJECT_METADATA
 from backend.core.database import db_session, get_historical_stats
@@ -11,9 +11,8 @@ from backend.core.ml_service import load_evaluation_report
 
 
 def get_operator_dashboard(db_path: Optional[Path] = None) -> Dict[str, Any]:
-    """Agregă metrici pentru operatorii feroviari (managementul fluxului de călători în gări + rute critice)."""
+    """Agregă metricile istorice și operaționale pentru analiza pe gări, rute și operatori."""
     with db_session(db_path) as conn:
-        # 1. Risc congestie si flux calatori pe gari (Value Proposition pentru Operatori din BMC)
         station_rows = conn.execute(
             """
             SELECT s.code, s.name, s.region, s.platforms, s.daily_passengers,
@@ -29,11 +28,10 @@ def get_operator_dashboard(db_path: Optional[Path] = None) -> Dict[str, Any]:
             """
         ).fetchall()
 
-        # 2. Clasament rute cu cea mai mare intarziere medie
         route_rows = conn.execute(
             """
-            SELECT h.origin_code || ' → ' || h.destination_code AS route_code,
-                   so.name || ' → ' || sd.name AS route_name,
+            SELECT h.origin_code || ' -> ' || h.destination_code AS route_code,
+                   so.name || ' -> ' || sd.name AS route_name,
                    COUNT(*) AS trips_count,
                    ROUND(AVG(h.delay_minutes), 2) AS avg_delay_min,
                    ROUND(MAX(h.delay_minutes), 1) AS max_delay_min,
@@ -47,7 +45,6 @@ def get_operator_dashboard(db_path: Optional[Path] = None) -> Dict[str, Any]:
             """
         ).fetchall()
 
-        # 3. Distributie orara a intarzierilor
         hourly_rows = conn.execute(
             """
             SELECT departure_hour,
@@ -59,7 +56,6 @@ def get_operator_dashboard(db_path: Optional[Path] = None) -> Dict[str, Any]:
             """
         ).fetchall()
 
-        # 4. Comparatie operatori feroviari
         op_rows = conn.execute(
             """
             SELECT operator,
@@ -75,12 +71,11 @@ def get_operator_dashboard(db_path: Optional[Path] = None) -> Dict[str, Any]:
     stations_flow = []
     for r in station_rows:
         item = dict(r)
-        # Indice congestie peron = pasageri/peron ponderat cu intarzierea medie
         pax_per_platform = item["daily_passengers"] / max(1, item["platforms"])
-        congestion_score = round(min(100.0, (pax_per_platform / 35.0) * 0.55 + item["avg_delay_min"] * 2.8), 1)
+        congestion_score = round(min(100.0, (pax_per_platform / 35.0) * 0.6 + item["avg_delay_min"] * 3.1), 1)
         item["congestion_index"] = congestion_score
         item["recommendation"] = (
-            "Alocare personal suplimentar & informare peroane"
+            "Alocare personal suplimentar și informare pe peroane"
             if congestion_score >= 65
             else ("Monitorizare activă în orele de vârf" if congestion_score >= 45 else "Flux normal de călători")
         )
@@ -111,7 +106,7 @@ def submit_gdpr_feedback(
     comment: Optional[str] = None,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Salvează feedback 100% anonim (fără nume, e-mail sau IP – conform Planului de Comunicare / GDPR)."""
+    """Salvează o evaluare complet anonimă (fără date cu caracter personal)."""
     for val in (rating_overall, rating_accuracy, rating_usability):
         if not isinstance(val, int) or not (1 <= val <= 5):
             raise ValueError("Rating-urile trebuie să fie numere întregi între 1 și 5.")
@@ -127,7 +122,14 @@ def submit_gdpr_feedback(
             (rating_overall, rating_accuracy, rating_usability, user_profile, comment, submitted_at)
             VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (rating_overall, rating_accuracy, rating_usability, profile, clean_comment, datetime.now(timezone.utc).isoformat()),
+            (
+                rating_overall,
+                rating_accuracy,
+                rating_usability,
+                profile,
+                clean_comment,
+                datetime.now(timezone.utc).isoformat(),
+            ),
         )
         fb_id = cur.lastrowid
 
