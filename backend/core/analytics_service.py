@@ -108,7 +108,7 @@ def submit_gdpr_feedback(
 ) -> Dict[str, Any]:
     """Salvează o evaluare complet anonimă (fără date cu caracter personal)."""
     for val in (rating_overall, rating_accuracy, rating_usability):
-        if not isinstance(val, int) or not (1 <= val <= 5):
+        if isinstance(val, bool) or not isinstance(val, int) or not (1 <= val <= 5):
             raise ValueError("Rating-urile trebuie să fie numere întregi între 1 și 5.")
 
     allowed_profiles = {"student", "navetist", "turist", "calator_ocazional", "operator"}

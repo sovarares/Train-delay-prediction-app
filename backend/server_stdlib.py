@@ -6,7 +6,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, Optional
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from backend.config import APP_HOST, APP_PORT, FRONTEND_DIR, PROJECT_METADATA
 from backend.core.alerts_service import (
@@ -50,6 +50,9 @@ OPENAPI_SPEC = {
         "/api/alerts/subscriptions": {
             "get": {"tags": ["Alerte"], "summary": "Lista abonamentelor active de alerte"},
             "post": {"tags": ["Alerte"], "summary": "Creare abonament de alertă"},
+        },
+        "/api/alerts/subscriptions/{sub_id}": {
+            "delete": {"tags": ["Alerte"], "summary": "Ștergere abonament de alertă"},
         },
         "/api/alerts/evaluate": {"post": {"tags": ["Alerte"], "summary": "Evaluare alerte și simulare scenarii meteo"}},
         "/api/alerts/notifications": {"get": {"tags": ["Alerte"], "summary": "Lista notificărilor generate"}},
@@ -120,11 +123,17 @@ class RailAPIHandler(BaseHTTPRequestHandler):
                 self._send_file(FRONTEND_DIR / "index.html")
                 return
             if path.startswith("/static/"):
-                rel = path[len("/static/"):]
-                if ".." in rel:
+                rel = unquote(path[len("/static/"):])
+                if ".." in rel or "\\" in rel or rel.startswith("/"):
                     self._send_json(403, {"detail": "Acces interzis."})
                     return
-                self._send_file(FRONTEND_DIR / rel)
+                candidate = (FRONTEND_DIR / rel).resolve()
+                try:
+                    candidate.relative_to(FRONTEND_DIR.resolve())
+                except ValueError:
+                    self._send_json(403, {"detail": "Acces interzis."})
+                    return
+                self._send_file(candidate)
                 return
             if path == "/openapi.json":
                 self._send_json(200, OPENAPI_SPEC)
@@ -212,12 +221,16 @@ class RailAPIHandler(BaseHTTPRequestHandler):
             body = self._read_json_body()
             if path == "/api/predict":
                 override = body.get("weather_override") or SIMULATION_PRESETS.get(body.get("scenario", "normal"))
-                pred = predict_train_delay(
-                    body["train_number"],
-                    travel_date=body.get("travel_date"),
-                    weather_override=override,
-                    db_path=dbp,
-                )
+                try:
+                    pred = predict_train_delay(
+                        body["train_number"],
+                        travel_date=body.get("travel_date"),
+                        weather_override=override,
+                        db_path=dbp,
+                    )
+                except ValueError as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                    return
                 self._send_json(200, pred)
                 return
             if path == "/api/alerts/subscriptions":
@@ -253,7 +266,7 @@ class RailAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, res)
                 return
             self._send_json(404, {"detail": f"Endpoint POST inexistent: {path}"})
-        except (ValueError, KeyError) as exc:
+        except (ValueError, KeyError, TypeError) as exc:
             self._send_json(400, {"detail": str(exc)})
         except Exception as exc:
             self._send_json(500, {"detail": str(exc)})

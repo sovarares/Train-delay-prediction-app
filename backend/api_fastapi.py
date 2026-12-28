@@ -42,7 +42,11 @@ class PredictRequest(BaseModel):
 
 class SubscriptionRequest(BaseModel):
     train_number: str = Field(..., description="Codul trenului monitorizat", examples=["IR 1661"])
-    threshold_minutes: float = Field(10.0, ge=1.0, le=120.0, description="Prag minim de întârziere în minute")
+    threshold_minutes: float = Field(
+        10.0,
+        description="Prag minim de întârziere în minute (1–120)",
+        json_schema_extra={"minimum": 1.0, "maximum": 120.0},
+    )
     channel: str = Field("in_app", description="Canalul de notificare")
     label: Optional[str] = Field(None, description="Etichetă opțională pentru abonament")
 
@@ -56,13 +60,13 @@ class EvaluateAlertsRequest(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., description="Întrebarea utilizatorului în limba română", examples=["Cât întârzie IR 1661?"])
+    message: Optional[str] = Field("", description="Întrebarea utilizatorului în limba română", examples=["Cât întârzie IR 1661?"])
 
 
 class FeedbackRequest(BaseModel):
-    rating_overall: int = Field(..., ge=1, le=5, description="Evaluare generală (1-5)")
-    rating_accuracy: int = Field(..., ge=1, le=5, description="Acuratețea percepută a estimărilor (1-5)")
-    rating_usability: int = Field(..., ge=1, le=5, description="Ușurință în utilizare (1-5)")
+    rating_overall: int = Field(..., description="Evaluare generală (1-5)", json_schema_extra={"minimum": 1, "maximum": 5})
+    rating_accuracy: int = Field(..., description="Acuratețea percepută a estimărilor (1-5)", json_schema_extra={"minimum": 1, "maximum": 5})
+    rating_usability: int = Field(..., description="Ușurință în utilizare (1-5)", json_schema_extra={"minimum": 1, "maximum": 5})
     user_profile: str = Field("student", description="Profil utilizator: student, navetist, turist, operator")
     comment: Optional[str] = Field(None, max_length=400, description="Observații opționale (anonime)")
 
@@ -100,7 +104,7 @@ class TrainSummary(BaseModel):
 
 class PredictionMetrics(BaseModel):
     delay_minutes: float = Field(..., description="Întârzierea estimată în minute", examples=[3.8])
-    confidence_interval_min: List[float] = Field(..., description="Interval de încredere [min, max] în minute", examples=[[1.5, 6.1]])
+    confidence_interval_min: List[float] = Field(..., description="Interval estimat (±MAE) [min, max] în minute", examples=[[1.5, 6.1]])
     probability_delay_gt5_pct: float = Field(..., description="Probabilitatea estimată ca întârzierea să depășească 5 minute (%)", examples=[37.2])
     severity: SeverityInfo
     model_used: str = Field(..., examples=["XGBoost"])
@@ -333,7 +337,7 @@ def create_app() -> FastAPI:
         response_model=ChatResponse,
     )
     def api_chat(body: ChatRequest):
-        return answer_chat_message(body.message)
+        return answer_chat_message(body.message or "")
 
     @app.get(
         "/api/analytics/operator",

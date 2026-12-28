@@ -264,12 +264,23 @@ async function initApp() {
 function syncQuickRouteActiveState() {
   const origin = document.getElementById("originSelect").value;
   const dest = document.getElementById("destSelect").value;
+  const trainType = document.getElementById("trainTypeSelect").value;
+  const q = document.getElementById("searchInput").value.trim();
+  const isAllUnfiltered = !origin && !dest && !trainType && !q;
+
   document.querySelectorAll("[data-hero-origin]").forEach(btn => {
-    const match = btn.dataset.heroOrigin === origin && btn.dataset.heroDest === dest;
+    const isAllChip = !btn.dataset.heroOrigin && !btn.dataset.heroDest;
+    const match = isAllChip
+      ? isAllUnfiltered
+      : btn.dataset.heroOrigin === origin && btn.dataset.heroDest === dest && !trainType && !q;
     btn.classList.toggle("active", match);
   });
   document.querySelectorAll("[data-quick-route-origin]").forEach(btn => {
-    const match = btn.dataset.quickRouteOrigin === origin && btn.dataset.quickRouteDest === dest;
+    const match =
+      btn.dataset.quickRouteOrigin === origin &&
+      btn.dataset.quickRouteDest === dest &&
+      !trainType &&
+      !q;
     btn.classList.toggle("active", match);
   });
 }
@@ -364,7 +375,8 @@ async function loadTrains() {
       el.addEventListener("click", () => selectTrain(el.dataset.train));
     });
 
-    if (!state.selectedTrain && data.trains.length) {
+    const selectedStillVisible = data.trains.some(t => t.train_number === state.selectedTrain);
+    if (!selectedStillVisible && data.trains.length) {
       selectTrain(data.trains[0].train_number);
     }
   } catch (err) {
@@ -460,7 +472,7 @@ async function selectTrain(trainNumber) {
           <div id="routeCorridorMap" class="mini-corridor-stage"></div>
           <div class="bento-telemetry-strip">
             <div class="bt-cell">
-              <span class="bt-k">Interval 95%</span>
+              <span class="bt-k">Interval (±MAE)</span>
               <span class="bt-v mono">${p.confidence_interval_min[0]}–${p.confidence_interval_min[1]}m</span>
             </div>
             <div class="bt-cell">
@@ -740,7 +752,7 @@ async function loadOperatorDashboard() {
           <div class="weather-err-row">
             <div class="weather-err-info">
               <div class="weather-err-name">${escapeHtml(w.regime)}</div>
-              <div class="weather-err-sub">${w.trips} curse • medie <span class="mono">+${fmt1(w.avg_delay)} min</span></div>
+              <div class="weather-err-sub">${Number(w.trips).toLocaleString("ro-RO")} curse • medie <span class="mono">+${fmt1(w.avg_delay)} min</span></div>
             </div>
             <div class="weather-err-bar-track" aria-hidden="true">
               <div class="weather-err-bar-fill ${lvl}" style="width:${pct}%"></div>
@@ -790,7 +802,7 @@ async function loadOperatorDashboard() {
             .map(
               r => `<tr>
                 <td><strong>${escapeHtml(r.route_name)}</strong></td>
-                <td class="mono">${r.trips_count}</td>
+                <td class="mono">${Number(r.trips_count).toLocaleString("ro-RO")}</td>
                 <td class="mono"><strong>${fmt2(r.avg_delay_min)} min</strong></td>
                 <td class="mono">${fmt1(r.max_delay_min)} min</td>
                 <td class="mono">${fmt1(r.on_time_pct)}%</td>
@@ -811,7 +823,7 @@ async function loadOperatorDashboard() {
             .map(
               o => `<tr>
                 <td><strong>${escapeHtml(o.operator)}</strong></td>
-                <td class="mono">${o.trips_count}</td>
+                <td class="mono">${Number(o.trips_count).toLocaleString("ro-RO")}</td>
                 <td class="mono">${fmt2(o.avg_delay_min)} min</td>
                 <td class="mono"><strong>${fmt1(o.on_time_pct)}%</strong></td>
               </tr>`

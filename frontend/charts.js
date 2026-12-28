@@ -314,7 +314,7 @@ function renderRouteCorridorMap(containerId, stations, train, severityCode = "on
 
     // Intermediate nodes
     pathStations.slice(1, -1).forEach(s => {
-      svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.8" fill="#0b1120" stroke="${accent}" stroke-width="1.6" />`;
+      svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.8" fill="#0b1120" stroke="${accent}" stroke-width="1.6"><title>${s.name} (${s.code})</title></circle>`;
     });
   }
 
@@ -340,12 +340,12 @@ function renderRouteCorridorMap(containerId, stations, train, severityCode = "on
 
   if (orig) {
     svg += `<circle class="map-pulse-ring" cx="${orig.x.toFixed(1)}" cy="${orig.y.toFixed(1)}" r="10" fill="none" stroke="#22c55e" stroke-width="1.6" />`;
-    svg += `<circle cx="${orig.x.toFixed(1)}" cy="${orig.y.toFixed(1)}" r="6.2" fill="#22c55e" stroke="#0b1120" stroke-width="2" />`;
+    svg += `<circle cx="${orig.x.toFixed(1)}" cy="${orig.y.toFixed(1)}" r="6.2" fill="#22c55e" stroke="#0b1120" stroke-width="2"><title>Plecare: ${orig.name} (${orig.code})</title></circle>`;
     svg += drawStationPill(orig, "#22c55e", false);
   }
   if (dest) {
     svg += `<circle class="map-pulse-ring" cx="${dest.x.toFixed(1)}" cy="${dest.y.toFixed(1)}" r="10" fill="none" stroke="${accent}" stroke-width="1.6" />`;
-    svg += `<circle cx="${dest.x.toFixed(1)}" cy="${dest.y.toFixed(1)}" r="6.2" fill="${accent}" stroke="#0b1120" stroke-width="2" />`;
+    svg += `<circle cx="${dest.x.toFixed(1)}" cy="${dest.y.toFixed(1)}" r="6.2" fill="${accent}" stroke="#0b1120" stroke-width="2"><title>Destinație: ${dest.name} (${dest.code})</title></circle>`;
     svg += drawStationPill(dest, accent, true);
   }
 
@@ -380,7 +380,7 @@ function renderBarChart(containerId, items, options = {}) {
     const fill = item.highlight ? "#1d4ed8" : "#64748b";
     svg += `<text x="${leftPad - 10}" y="${y + 15.5}" text-anchor="end" font-size="11.5" fill="#0f172a" font-weight="${item.highlight ? 700 : 500}">${item.label}</text>`;
     svg += `<rect x="${leftPad}" y="${y}" width="${barArea}" height="23" rx="5" fill="#f1f5f9"/>`;
-    svg += `<rect x="${leftPad}" y="${y}" width="${bw}" height="23" rx="5" fill="${fill}" opacity="${item.highlight ? 0.96 : 0.85}"/>`;
+    svg += `<rect x="${leftPad}" y="${y}" width="${bw}" height="23" rx="5" fill="${fill}" opacity="${item.highlight ? 0.96 : 0.85}"><title>${item.label}: ${formatVal(item.value)}${options.unit || ""}</title></rect>`;
     svg += `<text x="${leftPad + bw + 8}" y="${y + 15.5}" font-family="JetBrains Mono, monospace" font-size="11" fill="#0f172a" font-weight="700">${formatVal(item.value)}${options.unit || ""}</text>`;
   });
   svg += `</svg>`;
@@ -498,8 +498,10 @@ function renderParetoChart(containerId, paretoItems) {
 
   nodes.forEach((n, idx) => {
     const lm = barLabelMeta[idx];
+    const maeTxt = n.item.mae_minutes != null ? `, MAE ${Number(n.item.mae_minutes).toFixed(2)} min` : "";
+    const tripsTxt = n.item.trips != null ? `, ${n.item.trips} curse` : "";
     svg += `<rect x="${n.cx - barW / 2}" y="${n.by}" width="${barW}" height="${n.bh}" rx="4" fill="#2563eb" opacity="0.9">`;
-    svg += `<title>${n.item.group}: ${n.share}% eroare (cumulativ ${n.cum}%)</title></rect>`;
+    svg += `<title>${n.item.group}: ${n.share.toFixed(1)}% eroare (cumulativ ${n.cum.toFixed(1)}%${maeTxt}${tripsTxt})</title></rect>`;
     svg += `<text x="${n.cx}" y="${lm.labelY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.6" fill="${lm.labelFill}" font-weight="700">${n.share.toFixed(1)}%</text>`;
     svg += `<text x="${n.cx}" y="${bottomY + 15}" text-anchor="middle" font-size="8.8" fill="#334155" transform="rotate(-18 ${n.cx} ${bottomY + 15})">${n.item.group}</text>`;
   });
@@ -535,7 +537,7 @@ function renderParetoChart(containerId, paretoItems) {
     const bx = n.cx - badgeW / 2;
     const byRect = cumLabelY - 10.5;
 
-    svg += `<circle cx="${n.cx}" cy="${n.cy}" r="3.8" fill="#b91c1c" stroke="#ffffff" stroke-width="1.6"/>`;
+    svg += `<circle cx="${n.cx}" cy="${n.cy}" r="3.8" fill="#b91c1c" stroke="#ffffff" stroke-width="1.6"><title>${n.item.group}: cumulativ ${n.cum.toFixed(1)}% (${n.share.toFixed(1)}% eroare)</title></circle>`;
     svg += `<rect x="${bx.toFixed(1)}" y="${byRect.toFixed(1)}" width="${badgeW}" height="${badgeH}" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="0.95" />`;
     svg += `<text x="${n.cx}" y="${cumLabelY.toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" fill="#991b1b">${txt}</text>`;
   });
@@ -566,7 +568,7 @@ function renderHourlyChart(containerId, hourlyData) {
     const isRush = (item.departure_hour >= 6 && item.departure_hour <= 9) || (item.departure_hour >= 16 && item.departure_hour <= 19);
     const color = isRush ? "#d97706" : "#1d4ed8";
     svg += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="3.5" fill="${color}" opacity="0.92">`;
-    svg += `<title>Ora ${String(item.departure_hour).padStart(2, "0")}:00 – ${item.avg_delay_min} min</title></rect>`;
+    svg += `<title>Ora ${String(item.departure_hour).padStart(2, "0")}:00 – întârziere medie ${Number(item.avg_delay_min).toFixed(2)} min (${item.trips_count} curse)</title></rect>`;
     svg += `<text x="${x + w / 2}" y="${y - 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" fill="#0f172a" font-weight="700">${Number(item.avg_delay_min).toFixed(1)}</text>`;
     svg += `<text x="${x + w / 2}" y="${padT + chartH + 15}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#475569">${String(item.departure_hour).padStart(2, "0")}h</text>`;
   });
@@ -592,7 +594,7 @@ function renderRecentHistoryChart(containerId, historyItems) {
 
   const width = 460;
   const height = 144;
-  const padL = 22, padR = 56, padT = 22, padB = 26;
+  const padL = 20, padR = 64, padT = 22, padB = 26;
   const chartW = width - padL - padR;
   const chartH = height - padT - padB;
   const maxVal = Math.max(...historyItems.map(i => Number(i.delay_minutes) || 0), 8) * 1.22;
@@ -603,8 +605,9 @@ function renderRecentHistoryChart(containerId, historyItems) {
   svg += `<line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#cbd5e1" stroke-width="1"/>`;
 
   const y5 = padT + chartH - (5.0 / maxVal) * chartH;
+  const y5Label = Math.min(padT + chartH - 2, Math.max(padT + 9, y5 + 3));
   svg += `<line x1="${padL}" y1="${y5}" x2="${padL + chartW}" y2="${y5}" stroke="#64748b" stroke-dasharray="4 3" stroke-width="1.2"/>`;
-  svg += `<text x="${padL + chartW + 6}" y="${y5 + 3}" font-family="JetBrains Mono, monospace" font-size="8.8" fill="#64748b" font-weight="600">Prag 5m</text>`;
+  svg += `<text x="${padL + chartW + 6}" y="${y5Label.toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="8.6" fill="#64748b" font-weight="600">Prag 5m</text>`;
 
   historyItems.forEach((item, idx) => {
     const val = Number(item.delay_minutes) || 0;
@@ -613,7 +616,7 @@ function renderRecentHistoryChart(containerId, historyItems) {
     const by = padT + chartH - bh;
     const fill = val <= 5.0 ? "#16a34a" : val <= 15.0 ? "#d97706" : "#dc2626";
     svg += `<rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="${fill}" opacity="0.92">`;
-    svg += `<title>${shortDate(item.trip_date)}: +${val.toFixed(1)} min</title></rect>`;
+    svg += `<title>${item.trip_date} (${shortDate(item.trip_date)}): +${val.toFixed(1)} min</title></rect>`;
     svg += `<text x="${cx}" y="${Math.max(12, by - 5)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0f172a" font-weight="700">+${val.toFixed(1)}m</text>`;
     svg += `<text x="${cx}" y="${padT + chartH + 15}" text-anchor="middle" font-size="9" fill="#475569">${shortDate(item.trip_date)}</text>`;
   });
