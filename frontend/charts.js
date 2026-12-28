@@ -300,33 +300,53 @@ function renderRouteCorridorMap(containerId, stations, train, severityCode = "on
     svg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1.1" />`;
   });
 
+  // Subtle context dots for all 20 stations across Romania
+  Object.values(stationMap).forEach(st => {
+    svg += `<circle cx="${st.x.toFixed(1)}" cy="${st.y.toFixed(1)}" r="2.2" fill="#94a3b8" opacity="0.25" />`;
+  });
+
   // Active corridor glowing path
   if (pathStations.length >= 2) {
     const pts = pathStations.map(s => `${s.x.toFixed(1)},${s.y.toFixed(1)}`).join(" ");
-    svg += `<polyline points="${pts}" fill="none" stroke="${accent}" stroke-width="5.5" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round" />`;
-    svg += `<polyline points="${pts}" fill="none" stroke="${accent}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />`;
+    svg += `<polyline points="${pts}" fill="none" stroke="${accent}" stroke-width="6" stroke-opacity="0.24" stroke-linecap="round" stroke-linejoin="round" />`;
+    svg += `<polyline points="${pts}" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
     svg += `<polyline class="corridor-flow-line" points="${pts}" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="5 9" stroke-linecap="round" stroke-linejoin="round" />`;
 
     // Intermediate nodes
     pathStations.slice(1, -1).forEach(s => {
-      svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="#0b1120" stroke="${accent}" stroke-width="1.5" />`;
+      svg += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.8" fill="#0b1120" stroke="${accent}" stroke-width="1.6" />`;
     });
   }
+
+  // Helper to draw bold white code label inside crisp dark pill without clipping SVG bounds
+  const drawStationPill = (st, strokeCol, preferTop) => {
+    const code = String(st.code || "");
+    const pillW = Math.max(32, code.length * 8.2 + 12);
+    const pillH = 18;
+    const [odx, ody] = STATION_LABEL_OFFSETS[code] || [10, -10];
+    let px = st.x + (odx >= 0 ? 9 : -pillW - 9);
+    let py = st.y + (preferTop ? -pillH - 7 : ody >= 0 ? 8 : -pillH - 7);
+    px = Math.max(6, Math.min(width - pillW - 6, px));
+    py = Math.max(6, Math.min(height - pillH - 6, py));
+    return `
+      <rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="5" fill="#0b1120" fill-opacity="0.94" stroke="${strokeCol}" stroke-width="1.25" />
+      <text x="${(px + pillW / 2).toFixed(1)}" y="${(py + 12.6).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#ffffff">${code}</text>
+    `;
+  };
 
   // Origin & Destination beacons
   const orig = stationMap[train.origin_code];
   const dest = stationMap[train.destination_code];
 
   if (orig) {
-    const [dx, dy, anchor] = STATION_LABEL_OFFSETS[orig.code] || [9, 4, "start"];
-    svg += `<circle cx="${orig.x.toFixed(1)}" cy="${orig.y.toFixed(1)}" r="5" fill="#22c55e" stroke="#0b1120" stroke-width="1.8" />`;
-    svg += `<text x="${(orig.x + dx * 0.85).toFixed(1)}" y="${(orig.y + dy * 0.85).toFixed(1)}" text-anchor="${anchor}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#86efac" paint-order="stroke" stroke="#0b1120" stroke-width="3">${orig.code}</text>`;
+    svg += `<circle class="map-pulse-ring" cx="${orig.x.toFixed(1)}" cy="${orig.y.toFixed(1)}" r="10" fill="none" stroke="#22c55e" stroke-width="1.6" />`;
+    svg += `<circle cx="${orig.x.toFixed(1)}" cy="${orig.y.toFixed(1)}" r="6.2" fill="#22c55e" stroke="#0b1120" stroke-width="2" />`;
+    svg += drawStationPill(orig, "#22c55e", false);
   }
   if (dest) {
-    const [dx, dy, anchor] = STATION_LABEL_OFFSETS[dest.code] || [9, 4, "start"];
-    svg += `<circle class="map-pulse-ring" cx="${dest.x.toFixed(1)}" cy="${dest.y.toFixed(1)}" r="8.5" fill="none" stroke="${accent}" stroke-width="1.5" />`;
-    svg += `<circle cx="${dest.x.toFixed(1)}" cy="${dest.y.toFixed(1)}" r="5.2" fill="${accent}" stroke="#0b1120" stroke-width="1.8" />`;
-    svg += `<text x="${(dest.x + dx * 0.85).toFixed(1)}" y="${(dest.y + dy * 0.85).toFixed(1)}" text-anchor="${anchor}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#ffffff" paint-order="stroke" stroke="#0b1120" stroke-width="3">${dest.code}</text>`;
+    svg += `<circle class="map-pulse-ring" cx="${dest.x.toFixed(1)}" cy="${dest.y.toFixed(1)}" r="10" fill="none" stroke="${accent}" stroke-width="1.6" />`;
+    svg += `<circle cx="${dest.x.toFixed(1)}" cy="${dest.y.toFixed(1)}" r="6.2" fill="${accent}" stroke="#0b1120" stroke-width="2" />`;
+    svg += drawStationPill(dest, accent, true);
   }
 
   svg += `</svg>`;
@@ -489,21 +509,35 @@ function renderParetoChart(containerId, paretoItems) {
 
   nodes.forEach((n, idx) => {
     const lm = barLabelMeta[idx];
-    let cumLabelY = n.cy - 9;
-    const tooHigh = cumLabelY < padT + 8;
-    const hitsBarLabel = Math.abs(cumLabelY - lm.labelY) < 16;
+    const txt = `${Math.round(n.cum)}%`;
+    const badgeW = txt.length >= 4 ? 31 : 25;
+    const badgeH = 14.5;
+
+    // Lift label to cy - 12 by default and keep badge cleanly above top edge of blue bar
+    let cumLabelY = n.cy - 12;
+    const badgeBottom = cumLabelY + 4;
+    if (badgeBottom > n.by - 2 && n.cy <= n.by + 16) {
+      cumLabelY = Math.min(cumLabelY, n.by - 7);
+    }
+
+    const tooHigh = cumLabelY - 10 < padT + 2;
+    const hitsBarLabel = Math.abs(cumLabelY - lm.labelY) < 17;
 
     if (tooHigh || hitsBarLabel) {
-      const belowY = n.cy + 15;
-      if (belowY < bottomY - 4 && Math.abs(belowY - lm.labelY) >= 14) {
+      const belowY = n.cy + 18;
+      if (belowY + 4 < bottomY - 4 && Math.abs(belowY - lm.labelY) >= 16) {
         cumLabelY = belowY;
       } else {
-        cumLabelY = Math.max(padT + 8, n.cy - 10);
+        cumLabelY = Math.max(padT + 12, n.cy - 12);
       }
     }
 
+    const bx = n.cx - badgeW / 2;
+    const byRect = cumLabelY - 10.5;
+
     svg += `<circle cx="${n.cx}" cy="${n.cy}" r="3.8" fill="#b91c1c" stroke="#ffffff" stroke-width="1.6"/>`;
-    svg += `<text x="${n.cx}" y="${cumLabelY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.4" font-weight="700" fill="#991b1b" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">${Math.round(n.cum)}%</text>`;
+    svg += `<rect x="${bx.toFixed(1)}" y="${byRect.toFixed(1)}" width="${badgeW}" height="${badgeH}" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="0.95" />`;
+    svg += `<text x="${n.cx}" y="${cumLabelY.toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" fill="#991b1b">${txt}</text>`;
   });
 
   svg += `</svg>`;

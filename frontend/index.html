@@ -76,12 +76,35 @@
         </button>
 
         <button class="tab-btn" data-tab="feedback" role="tab" aria-selected="false">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
           </svg>
           <span class="tab-label">Feedback</span>
         </button>
       </nav>
+
+      <div class="sidebar-divider" aria-hidden="true"></div>
+      <div class="sidebar-routes-block">
+        <div class="sidebar-section-label sidebar-sub-label">RUTE POPULARE</div>
+        <div class="sidebar-routes-list">
+          <button type="button" class="sidebar-route-btn" data-quick-route-origin="BUC" data-quick-route-dest="BV">
+            <span class="sr-codes mono">BUC &rarr; BV</span>
+            <span class="sr-city">Brașov</span>
+          </button>
+          <button type="button" class="sidebar-route-btn" data-quick-route-origin="BUC" data-quick-route-dest="IS">
+            <span class="sr-codes mono">BUC &rarr; IS</span>
+            <span class="sr-city">Iași</span>
+          </button>
+          <button type="button" class="sidebar-route-btn" data-quick-route-origin="BUC" data-quick-route-dest="CT">
+            <span class="sr-codes mono">BUC &rarr; CT</span>
+            <span class="sr-city">Constanța</span>
+          </button>
+          <button type="button" class="sidebar-route-btn" data-quick-route-origin="BC" data-quick-route-dest="BUC">
+            <span class="sr-codes mono">BC &rarr; BUC</span>
+            <span class="sr-city">Bacău</span>
+          </button>
+        </div>
+      </div>
 
       <div class="sidebar-footer">
         <div class="system-status-card">
@@ -120,87 +143,111 @@
 
     <div class="workspace-shell">
       <main class="main-content">
-        <!-- TAB 1: PASAGERI (Cockpit de călătorie) -->
+        <!-- TAB 1: PASAGERI (Hero de Călătorie + Cockpit Boarding Pass) -->
         <section id="tab-passengers" class="tab-panel active">
-          <div class="command-bar-card">
-            <div class="command-bar-top">
-              <div class="command-title-wrap">
-                <div class="command-eyebrow">
+          <div class="passenger-hero-banner">
+            <svg class="hero-rail-art" viewBox="0 0 1100 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+              <path d="M -20 225 C 210 225, 290 120, 540 120 C 760 120, 840 48, 1120 48" stroke="#ffffff" stroke-width="2" />
+              <path d="M -20 237 C 210 237, 290 132, 540 132 C 760 132, 840 60, 1120 60" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="8 10" />
+              <path d="M 380 285 C 520 215, 650 185, 1120 185" stroke="#ffffff" stroke-width="1.5" />
+              <path d="M 540 120 C 660 120, 740 185, 860 185" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="5 7" />
+              <circle cx="540" cy="120" r="6" fill="#38bdf8" />
+              <circle cx="540" cy="120" r="14" stroke="#38bdf8" stroke-width="1.5" />
+              <circle cx="860" cy="185" r="5" fill="#ffffff" />
+              <circle cx="965" cy="54" r="6" fill="#ffffff" />
+              <circle cx="965" cy="54" r="13" stroke="#ffffff" stroke-width="1.2" />
+              <circle cx="245" cy="176" r="4.5" fill="#7dd3fc" />
+            </svg>
+
+            <div class="passenger-hero-top">
+              <div class="passenger-hero-copy">
+                <div class="hero-eyebrow">
                   <span class="pulse-dot" aria-hidden="true"></span>
-                  <span>TELEMETRIE FEROVIARĂ • DATE METEO LIVE OPEN-METEO</span>
+                  <span>Rețea Feroviară România • Date meteo live Open-Meteo</span>
                 </div>
-                <h1 class="page-title">Predicția întârzierii trenurilor</h1>
+                <h1 class="passenger-hero-title">Călătorește informat — estimează din timp întârzierea trenului tău</h1>
+                <p class="passenger-hero-subtitle">Predicții Machine Learning calibrate pe curse istorice, condiții meteo live și alerte automate pe magistralele din România.</p>
               </div>
 
-              <div class="header-badges" id="headerBadges">
-                <span class="telemetry-pill mono">Se încarcă metricile...</span>
+              <div class="passenger-hero-metrics">
+                <div class="header-badges hero-glass-panel" id="headerBadges">
+                  <span class="hero-glass-loading mono">Se încarcă metricile...</span>
+                </div>
               </div>
             </div>
 
-            <div class="command-filters">
-              <div class="search-grid">
-                <div class="route-pair">
-                  <div class="field">
-                    <label for="originSelect">Gară plecare</label>
-                    <select id="originSelect"><option value="">Toate gările</option></select>
-                  </div>
-                  <button class="btn-swap" id="btnSwapStations" type="button" title="Inversează stațiile" aria-label="Inversează stațiile">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="m16 3 4 4-4 4" />
-                      <path d="M20 7H4" />
-                      <path d="m8 21-4-4 4-4" />
-                      <path d="M4 17h16" />
-                    </svg>
-                  </button>
-                  <div class="field">
-                    <label for="destSelect">Gară destinație</label>
-                    <select id="destSelect"><option value="">Toate gările</option></select>
-                  </div>
-                </div>
+            <div class="hero-route-chips" role="group" aria-label="Rute rapide">
+              <button type="button" class="hero-route-chip" data-hero-origin="BUC" data-hero-dest="BV">București &rarr; Brașov</button>
+              <button type="button" class="hero-route-chip" data-hero-origin="BUC" data-hero-dest="IS">București &rarr; Iași</button>
+              <button type="button" class="hero-route-chip" data-hero-origin="BUC" data-hero-dest="CT">București &rarr; Constanța</button>
+              <button type="button" class="hero-route-chip" data-hero-origin="BUC" data-hero-dest="CJ">București &rarr; Cluj</button>
+              <button type="button" class="hero-route-chip active" data-hero-origin="" data-hero-dest="">Toate trenurile</button>
+            </div>
+          </div>
 
-                <div class="field field-type">
-                  <label for="trainTypeSelect">Rang tren</label>
-                  <select id="trainTypeSelect">
-                    <option value="">Toate (IC, IR, RE, R)</option>
-                    <option value="IC">InterCity (IC)</option>
-                    <option value="IR">InterRegio (IR)</option>
-                    <option value="RE">Regio Express (RE)</option>
-                    <option value="R">Regio (R)</option>
-                  </select>
+          <div class="card search-card">
+            <div class="search-grid">
+              <div class="route-pair">
+                <div class="field">
+                  <label for="originSelect">Gară plecare</label>
+                  <select id="originSelect"><option value="">Toate gările</option></select>
                 </div>
+                <button class="btn-swap" id="btnSwapStations" type="button" title="Inversează stațiile" aria-label="Inversează stațiile">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m16 3 4 4-4 4" />
+                    <path d="M20 7H4" />
+                    <path d="m8 21-4-4 4-4" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+                <div class="field">
+                  <label for="destSelect">Gară destinație</label>
+                  <select id="destSelect"><option value="">Toate gările</option></select>
+                </div>
+              </div>
 
-                <div class="field field-scenario">
-                  <label for="scenarioSelect">Scenariu meteo</label>
-                  <select id="scenarioSelect">
-                    <option value="normal">Live / Normal (Open-Meteo)</option>
-                    <option value="ploaie_torentiala">Simulare: Ploaie torențială</option>
-                    <option value="viscol_iarna">Simulare: Viscol și ninsoare</option>
-                    <option value="canicula">Simulare: Caniculă extremă (&gt;35°C)</option>
-                  </select>
-                </div>
+              <div class="field field-type">
+                <label for="trainTypeSelect">Rang tren</label>
+                <select id="trainTypeSelect">
+                  <option value="">Toate (IC, IR, RE, R)</option>
+                  <option value="IC">InterCity (IC)</option>
+                  <option value="IR">InterRegio (IR)</option>
+                  <option value="RE">Regio Express (RE)</option>
+                  <option value="R">Regio (R)</option>
+                </select>
+              </div>
 
-                <div class="field field-wide">
-                  <label for="searchInput">Căutare rapidă</label>
-                  <input id="searchInput" type="text" placeholder="Ex: IR 1661, Brașov, Softrans..." />
-                </div>
+              <div class="field field-scenario">
+                <label for="scenarioSelect">Scenariu meteo</label>
+                <select id="scenarioSelect">
+                  <option value="normal">Live / Normal (Open-Meteo)</option>
+                  <option value="ploaie_torentiala">Simulare: Ploaie torențială</option>
+                  <option value="viscol_iarna">Simulare: Viscol și ninsoare</option>
+                  <option value="canicula">Simulare: Caniculă extremă (&gt;35°C)</option>
+                </select>
+              </div>
 
-                <div class="field field-date">
-                  <label for="travelDateInput">Data călătoriei</label>
-                  <input id="travelDateInput" type="date" />
-                </div>
+              <div class="field field-wide">
+                <label for="searchInput">Căutare rapidă</label>
+                <input id="searchInput" type="text" placeholder="Ex: IR 1661, Brașov, Softrans..." />
+              </div>
 
-                <div class="field field-action">
-                  <button class="btn btn-primary" id="btnSearchTrains" type="button">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="11" cy="11" r="8" />
-                      <path d="m21 21-4.3-4.3" />
-                    </svg>
-                    <span>Caută trenuri</span>
-                  </button>
-                  <button class="btn btn-ghost hidden" id="btnResetFilters" type="button" title="Resetează filtrele active">
-                    Resetează
-                  </button>
-                </div>
+              <div class="field field-date">
+                <label for="travelDateInput">Data călătoriei</label>
+                <input id="travelDateInput" type="date" />
+              </div>
+
+              <div class="field field-action">
+                <button class="btn btn-primary" id="btnSearchTrains" type="button">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <span>Caută trenuri</span>
+                </button>
+                <button class="btn btn-ghost hidden" id="btnResetFilters" type="button" title="Resetează filtrele active">
+                  Resetează
+                </button>
               </div>
             </div>
           </div>

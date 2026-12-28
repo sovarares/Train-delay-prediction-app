@@ -207,20 +207,19 @@ async function initApp() {
 
     const badgesEl = document.getElementById("headerBadges");
     badgesEl.innerHTML = `
-      <button type="button" class="telemetry-badge pill-btn" title="Deschide Analiză &amp; Operatori">
-        <span class="tb-dot tb-dot-green" aria-hidden="true"></span>
-        <span class="tb-key">MAE</span>
-        <span class="tb-val mono">${maeTxt} min</span>
+      <button type="button" class="hero-glass-seg pill-btn" title="Deschide Analiză &amp; Operatori">
+        <span class="hgs-val mono">${maeTxt}<small>m</small></span>
+        <span class="hgs-label">MAE ML</span>
       </button>
-      <button type="button" class="telemetry-badge pill-btn" title="Deschide Analiză &amp; Operatori">
-        <span class="tb-dot tb-dot-green" aria-hidden="true"></span>
-        <span class="tb-key">ACC</span>
-        <span class="tb-val mono">${accTxt}%</span>
+      <span class="hero-glass-sep" aria-hidden="true"></span>
+      <button type="button" class="hero-glass-seg pill-btn" title="Deschide Analiză &amp; Operatori">
+        <span class="hgs-val mono">${accTxt}<small>%</small></span>
+        <span class="hgs-label">Acuratețe</span>
       </button>
-      <button type="button" class="telemetry-badge pill-btn" title="Deschide Analiză &amp; Operatori">
-        <span class="tb-dot tb-dot-sky" aria-hidden="true"></span>
-        <span class="tb-val mono">${tripsTxt}</span>
-        <span class="tb-key">curse</span>
+      <span class="hero-glass-sep" aria-hidden="true"></span>
+      <button type="button" class="hero-glass-seg pill-btn" title="Deschide Analiză &amp; Operatori">
+        <span class="hgs-val mono">${tripsTxt}</span>
+        <span class="hgs-label">Curse BD</span>
       </button>
     `;
     badgesEl.querySelectorAll(".pill-btn").forEach(el => {
@@ -262,6 +261,30 @@ async function initApp() {
   }
 }
 
+function syncQuickRouteActiveState() {
+  const origin = document.getElementById("originSelect").value;
+  const dest = document.getElementById("destSelect").value;
+  document.querySelectorAll("[data-hero-origin]").forEach(btn => {
+    const match = btn.dataset.heroOrigin === origin && btn.dataset.heroDest === dest;
+    btn.classList.toggle("active", match);
+  });
+  document.querySelectorAll("[data-quick-route-origin]").forEach(btn => {
+    const match = btn.dataset.quickRouteOrigin === origin && btn.dataset.quickRouteDest === dest;
+    btn.classList.toggle("active", match);
+  });
+}
+
+function applyQuickRoute(origin, dest, switchTab = false) {
+  if (switchTab) activateTab("passengers");
+  document.getElementById("originSelect").value = origin || "";
+  document.getElementById("destSelect").value = dest || "";
+  document.getElementById("trainTypeSelect").value = "";
+  document.getElementById("searchInput").value = "";
+  state.selectedTrain = null;
+  syncQuickRouteActiveState();
+  loadTrains();
+}
+
 function updateResetFiltersVisibility() {
   const hasActive = Boolean(
     document.getElementById("originSelect").value ||
@@ -270,6 +293,7 @@ function updateResetFiltersVisibility() {
     document.getElementById("searchInput").value.trim()
   );
   document.getElementById("btnResetFilters").classList.toggle("hidden", !hasActive);
+  syncQuickRouteActiveState();
 }
 
 // TAB 1: Pasageri – listă trenuri și panou telemetrie tip Boarding Pass
@@ -425,6 +449,8 @@ async function selectTrain(trainNumber) {
         </div>
       </div>
 
+      <div class="bp-perforation" aria-hidden="true"></div>
+
       <div class="pred-bento-grid">
         <div class="bento-corridor-card">
           <div class="bento-dark-head">
@@ -578,6 +604,18 @@ document.getElementById("travelDateInput").addEventListener("change", () => {
 });
 document.getElementById("searchInput").addEventListener("keydown", e => {
   if (e.key === "Enter") loadTrains();
+});
+
+document.querySelectorAll("[data-hero-origin]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    applyQuickRoute(btn.dataset.heroOrigin, btn.dataset.heroDest, false);
+  });
+});
+
+document.querySelectorAll("[data-quick-route-origin]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    applyQuickRoute(btn.dataset.quickRouteOrigin, btn.dataset.quickRouteDest, true);
+  });
 });
 
 // TAB 2: Analiză și Operatori (Bento Dashboard + Hartă Rețea România)
