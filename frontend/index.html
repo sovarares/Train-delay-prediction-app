@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Predicția Întârzierii Trenurilor – România</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -127,7 +130,12 @@
               <select id="originSelect"><option value="">Toate gările</option></select>
             </div>
             <button class="btn-swap" id="btnSwapStations" type="button" title="Inversează stațiile" aria-label="Inversează stațiile">
-              &#8644;
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 3 4 4-4 4" />
+                <path d="M20 7H4" />
+                <path d="m8 21-4-4 4-4" />
+                <path d="M4 17h16" />
+              </svg>
             </button>
             <div class="field">
               <label for="destSelect">Gară destinație</label>
@@ -170,7 +178,7 @@
       <div class="split-layout">
         <div class="card">
           <div class="card-header">
-            <h3>Trenuri disponibile (<span id="trainCount">0</span>)</h3>
+            <h3>Trenuri disponibile (<span id="trainCount" class="tabular-nums">0</span>)</h3>
             <span class="muted small">Selectează un tren pentru estimarea ML</span>
           </div>
           <div id="trainsList" class="trains-list"></div>
@@ -218,7 +226,13 @@
             </div>
           </div>
           <div id="paretoChart" class="chart-box"></div>
-          <div id="weatherErrorsBox" class="mini-grid"></div>
+          <div class="weather-errors-block">
+            <div class="weather-errors-title">
+              <span>Erori pe regim meteo</span>
+              <span class="muted small">MAE față de pragul de 5.0 min</span>
+            </div>
+            <div id="weatherErrorsBox" class="weather-err-list"></div>
+          </div>
         </div>
       </div>
 
@@ -276,8 +290,19 @@
             <button type="submit" class="btn btn-primary">Activează alertă</button>
           </form>
 
+          <div class="quick-chips-box">
+            <span class="quick-chips-label">Adăugare rapidă:</span>
+            <div class="quick-chips-list">
+              <button type="button" class="quick-chip" data-quick-train="IR 1661" data-quick-threshold="10">Rapid: IR 1661 (≥ 10 min)</button>
+              <button type="button" class="quick-chip" data-quick-train="IR 1631" data-quick-threshold="8">IR 1631 (≥ 8 min)</button>
+              <button type="button" class="quick-chip" data-quick-train="IC 531" data-quick-threshold="6">IC 531 (≥ 6 min)</button>
+            </div>
+          </div>
+
           <hr class="divider" />
-          <h4>Abonamente active</h4>
+          <div class="section-subheader">
+            <h4>Abonamente active</h4>
+          </div>
           <div id="subscriptionsList" class="subs-list"></div>
         </div>
 
@@ -288,23 +313,25 @@
               <p class="muted small">Evaluează abonamentele pe vremea curentă sau testează scenarii meteo severe.</p>
             </div>
           </div>
-          <div class="action-row">
+          <div class="alerts-controls">
             <button class="btn btn-primary" data-eval-scenario="normal" type="button">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></svg>
               <span>Verifică live</span>
             </button>
-            <button class="btn btn-warning" data-eval-scenario="ploaie_torentiala" type="button">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M16 14v6" /><path d="M8 14v6" /><path d="M12 16v6" /></svg>
-              <span>Simulează ploaie</span>
-            </button>
-            <button class="btn btn-danger" data-eval-scenario="viscol_iarna" type="button">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12" /><line x1="12" y1="2" x2="12" y2="22" /><path d="m20 16-4-4 4-4" /><path d="m4 8 4 4-4 4" /><path d="m16 4-4 4-4-4" /><path d="m8 20 4-4 4 4" /></svg>
-              <span>Simulează viscol</span>
-            </button>
-            <button class="btn btn-ghost" id="btnMarkRead" type="button">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-              <span>Marchează citite</span>
-            </button>
+            <div class="alerts-secondary-group">
+              <button class="btn btn-outline btn-outline-amber" data-eval-scenario="ploaie_torentiala" type="button">
+                <svg class="icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M16 14v6" /><path d="M8 14v6" /><path d="M12 16v6" /></svg>
+                <span>Ploaie</span>
+              </button>
+              <button class="btn btn-outline btn-outline-red" data-eval-scenario="viscol_iarna" type="button">
+                <svg class="icon icon-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12" /><line x1="12" y1="2" x2="12" y2="22" /><path d="m20 16-4-4 4-4" /><path d="m4 8 4 4-4 4" /><path d="m16 4-4 4-4-4" /><path d="m8 20 4-4 4 4" /></svg>
+                <span>Viscol</span>
+              </button>
+              <button class="btn btn-outline btn-outline-neutral" id="btnMarkRead" type="button">
+                <svg class="icon icon-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                <span>Marchează citite</span>
+              </button>
+            </div>
           </div>
           <div id="alertsEvalBanner" class="status-banner hidden"></div>
           <div id="notificationsList" class="notifs-list"></div>
@@ -314,19 +341,19 @@
 
     <section id="tab-liveapi" class="tab-panel">
       <div class="card">
-        <div class="card-header">
-          <div>
+        <div class="card-header sources-header">
+          <div class="sources-title">
             <h2>Surse Publice de Date Live</h2>
             <p class="muted">Adapter rezilient pentru Open-Meteo (backup wttr.in) și data.gov.ro, cu retry automat, timeout, validare JSON și cache local SQLite.</p>
           </div>
-          <div class="action-row">
-            <select id="apiStationSelect" aria-label="Gară de verificare"></select>
+          <div class="sources-toolbar">
+            <select id="apiStationSelect" class="station-select-compact" aria-label="Gară de verificare"></select>
             <button class="btn btn-primary" id="btnValidateLive" type="button">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" /></svg>
               <span>Verifică sursele</span>
             </button>
-            <button class="btn btn-warning" id="btnSimulateTimeout" type="button">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+            <button class="btn btn-outline btn-outline-amber" id="btnSimulateTimeout" type="button">
+              <svg class="icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
               <span>Simulează timeout</span>
             </button>
           </div>
@@ -349,23 +376,40 @@
               <label for="fbProfile">Profil utilizator</label>
               <select id="fbProfile">
                 <option value="student">Student</option>
-                <option value="navetist">Navetist feroviar</option>
-                <option value="turist">Turist / Călător ocazional</option>
-                <option value="operator">Reprezentant operator / Cadru didactic</option>
+                <option value="navetist">Navetist</option>
+                <option value="turist">Turist</option>
+                <option value="calator_ocazional">Călător ocazional</option>
+                <option value="operator">Operator / Profesor</option>
               </select>
             </div>
-            <div class="field">
-              <label for="fbOverall">Evaluare generală (1–5): <strong id="valOverall">5</strong>/5</label>
-              <input id="fbOverall" type="range" min="1" max="5" value="5" />
+
+            <div class="star-rating-field">
+              <div class="star-rating-header">
+                <label id="lblOverall">Evaluare generală</label>
+                <span class="star-score" id="valOverall">5 / 5</span>
+              </div>
+              <input id="fbOverall" type="hidden" value="5" />
+              <div class="star-rating" data-target="fbOverall" data-output="valOverall" role="radiogroup" aria-labelledby="lblOverall"></div>
             </div>
-            <div class="field">
-              <label for="fbAccuracy">Acuratețe și utilitate estimări (1–5): <strong id="valAccuracy">5</strong>/5</label>
-              <input id="fbAccuracy" type="range" min="1" max="5" value="5" />
+
+            <div class="star-rating-field">
+              <div class="star-rating-header">
+                <label id="lblAccuracy">Acuratețe și utilitate estimări</label>
+                <span class="star-score" id="valAccuracy">5 / 5</span>
+              </div>
+              <input id="fbAccuracy" type="hidden" value="5" />
+              <div class="star-rating" data-target="fbAccuracy" data-output="valAccuracy" role="radiogroup" aria-labelledby="lblAccuracy"></div>
             </div>
-            <div class="field">
-              <label for="fbUsability">Ușurință în utilizare (1–5): <strong id="valUsability">5</strong>/5</label>
-              <input id="fbUsability" type="range" min="1" max="5" value="5" />
+
+            <div class="star-rating-field">
+              <div class="star-rating-header">
+                <label id="lblUsability">Ușurință în utilizare</label>
+                <span class="star-score" id="valUsability">5 / 5</span>
+              </div>
+              <input id="fbUsability" type="hidden" value="5" />
+              <div class="star-rating" data-target="fbUsability" data-output="valUsability" role="radiogroup" aria-labelledby="lblUsability"></div>
             </div>
+
             <div class="field">
               <label for="fbComment">Observații (opțional, anonim)</label>
               <textarea id="fbComment" rows="3" maxlength="400" placeholder="Ce ți s-a părut util sau ce ar putea fi îmbunătățit?"></textarea>

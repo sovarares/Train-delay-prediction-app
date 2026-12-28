@@ -8,10 +8,12 @@
   const suggestionsEl = document.getElementById("chatbotSuggestions");
   const form = document.getElementById("chatbotForm");
   const input = document.getElementById("chatbotInput");
+  const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
   let initialized = false;
+  let sending = false;
 
   function escapeHtml(text) {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
   function formatBotText(text) {
@@ -39,20 +41,27 @@
   }
 
   async function sendChat(msg) {
-    if (!msg.trim()) return;
-    appendMessage("user", msg);
+    const clean = (msg || "").trim();
+    if (!clean || sending) return;
+    sending = true;
+    if (submitBtn) submitBtn.disabled = true;
+    appendMessage("user", clean);
     input.value = "";
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: msg }),
+        body: JSON.stringify({ message: clean }),
       });
       const data = await res.json();
       appendMessage("bot", data.reply || "Nu am putut procesa cererea.");
       renderSuggestions(data.suggestions || []);
     } catch (err) {
       appendMessage("bot", "Eroare de conexiune la serverul API.");
+    } finally {
+      sending = false;
+      if (submitBtn) submitBtn.disabled = false;
+      input.focus();
     }
   }
 
@@ -74,11 +83,20 @@
     input.focus();
   }
 
+  function closeChat() {
+    box.classList.add("hidden");
+  }
+
   toggleBtn.addEventListener("click", () => {
     if (box.classList.contains("hidden")) openChat();
-    else box.classList.add("hidden");
+    else closeChat();
   });
-  closeBtn.addEventListener("click", () => box.classList.add("hidden"));
+  closeBtn.addEventListener("click", closeChat);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !box.classList.contains("hidden")) {
+      closeChat();
+    }
+  });
   form.addEventListener("submit", e => {
     e.preventDefault();
     sendChat(input.value);

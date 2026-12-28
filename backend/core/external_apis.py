@@ -294,7 +294,9 @@ def fetch_public_rail_open_data(
             }
             for r in results[:5]
         ]
-        _log_api_call("data.gov.ro Rail API", url, "OK", latency, False, f"{len(datasets)} seturi feroviare găsite", db_path)
+        ds_count = len(datasets)
+        ds_label = "1 set feroviar găsit" if ds_count == 1 else f"{ds_count} seturi feroviare găsite"
+        _log_api_call("data.gov.ro Rail API", url, "OK", latency, False, ds_label, db_path)
         return {
             "source": "data.gov.ro CKAN Open Data API (live)",
             "status": "live",

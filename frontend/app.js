@@ -11,13 +11,93 @@ const ICONS = {
   eye: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
   sliders: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>`,
   bell: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
-  star: `<svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  bellLg: `<svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+  inboxLg: `<svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>`,
+  searchLg: `<svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+  starFilled: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  starEmpty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   alert: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
   chat: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
   trend: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
 };
 
 const RO_MONTHS_SHORT = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sep.", "oct.", "nov.", "dec."];
+
+const SCENARIO_LABELS = {
+  normal: "Vreme live / normală",
+  ploaie_torentiala: "Ploaie torențială",
+  viscol_iarna: "Viscol și ninsoare",
+  canicula: "Caniculă extremă (>35°C)",
+};
+
+const MECHANISM_LABELS = {
+  adapter_layer: "Strat Adapter",
+  retry_with_backoff: "Retry cu backoff",
+  timeout_guard: "Protecție Timeout",
+  sqlite_local_cache: "Cache local SQLite",
+};
+
+const PROFILE_LABELS = {
+  student: "Student",
+  navetist: "Navetist",
+  turist: "Turist",
+  calator_ocazional: "Călător ocazional",
+  operator: "Operator / Profesor",
+};
+
+function fmt2(val) {
+  const num = Number(val);
+  return Number.isFinite(num) ? num.toFixed(2) : "—";
+}
+
+function fmt1(val) {
+  const num = Number(val);
+  return Number.isFinite(num) ? num.toFixed(1) : "—";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatProfileLabel(profile) {
+  if (!profile) return "Utilizator";
+  const key = String(profile).trim().toLowerCase();
+  if (PROFILE_LABELS[key]) return PROFILE_LABELS[key];
+  return key
+    .replace(/_/g, " ")
+    .replace(/^\w/, c => c.toUpperCase());
+}
+
+function formatMechanismLabel(mech) {
+  if (!mech) return "";
+  return MECHANISM_LABELS[mech] || String(mech).replace(/_/g, " ");
+}
+
+function renderStarsSvg(rating, max = 5) {
+  const count = Math.max(0, Math.min(max, Math.round(Number(rating) || 0)));
+  let html = `<span class="stars-readonly" aria-label="${count} din ${max} stele">`;
+  for (let i = 1; i <= max; i++) {
+    html += i <= count
+      ? `<span class="star-filled">${ICONS.starFilled}</span>`
+      : `<span class="star-empty">${ICONS.starEmpty}</span>`;
+  }
+  html += `</span>`;
+  return html;
+}
+
+function renderEmptyState(iconSvg, title, description) {
+  return `
+    <div class="empty-state-compact">
+      <div class="empty-circle" aria-hidden="true">${iconSvg}</div>
+      <strong>${title}</strong>
+      <p>${description}</p>
+    </div>
+  `;
+}
 
 function formatDateRo(isoDate) {
   if (!isoDate) return "";
@@ -40,13 +120,6 @@ function formatDuration(depTime, arrTime) {
   const m = mins % 60;
   return m > 0 ? `${h}h ${m}m` : `${h}h`;
 }
-
-const SCENARIO_LABELS = {
-  normal: "Vreme live / normală",
-  ploaie_torentiala: "Ploaie torențială",
-  viscol_iarna: "Viscol și ninsoare",
-  canicula: "Caniculă extremă (>35°C)",
-};
 
 const state = {
   stations: [],
@@ -114,16 +187,17 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 async function initApp() {
   const today = new Date().toISOString().slice(0, 10);
   document.getElementById("travelDateInput").value = today;
+  initStarRatings();
 
   try {
     const [health, stData] = await Promise.all([apiGet("/api/health"), apiGet("/api/stations")]);
-    const maeTxt = health.ml_mae_minutes != null ? Number(health.ml_mae_minutes).toFixed(1) : "—";
-    const accTxt = health.ml_accuracy_pct != null ? Number(health.ml_accuracy_pct).toFixed(1) : "—";
+    const maeTxt = health.ml_mae_minutes != null ? fmt2(health.ml_mae_minutes) : "—";
+    const accTxt = health.ml_accuracy_pct != null ? fmt1(health.ml_accuracy_pct) : "—";
     const badgesEl = document.getElementById("headerBadges");
     badgesEl.innerHTML = `
       <button type="button" class="pill pill-success pill-btn" title="Deschide Analiză &amp; Operatori">MAE ${maeTxt} min</button>
       <button type="button" class="pill pill-success pill-btn" title="Deschide Analiză &amp; Operatori">Acuratețe ${accTxt}%</button>
-      <button type="button" class="pill pill-info pill-btn" title="Deschide Analiză &amp; Operatori">${health.database_clean_trips.toLocaleString("ro-RO")} curse în BD</button>
+      <button type="button" class="pill pill-info pill-btn" title="Deschide Analiză &amp; Operatori">${health.database_clean_trips.toLocaleString("ro-RO")} curse</button>
     `;
     badgesEl.querySelectorAll(".pill-btn").forEach(el => {
       el.addEventListener("click", () => activateTab("operators"));
@@ -181,12 +255,16 @@ async function loadTrains() {
     const alertSel = document.getElementById("alertTrainSelect");
     if (alertSel.options.length === 0 && data.trains.length) {
       data.trains.forEach(t => {
-        alertSel.add(new Option(`${t.train_number} (${t.origin_name} -> ${t.destination_name}, ${t.departure_time})`, t.train_number));
+        alertSel.add(new Option(`${t.train_number} (${t.origin_name} → ${t.destination_name}, ${t.departure_time})`, t.train_number));
       });
     }
 
     if (!data.trains.length) {
-      listEl.innerHTML = `<div class="empty-state"><p class="muted">Niciun tren găsit pentru filtrele selectate.</p></div>`;
+      listEl.innerHTML = renderEmptyState(
+        ICONS.searchLg,
+        "Niciun tren găsit",
+        "Modifică filtrele de gară, rang sau termenul căutat pentru a vedea rutele disponibile."
+      );
       return;
     }
 
@@ -194,14 +272,22 @@ async function loadTrains() {
       .map(t => {
         const dur = formatDuration(t.departure_time, t.arrival_time);
         return `
-        <div class="train-item ${state.selectedTrain === t.train_number ? "selected" : ""}" data-train="${t.train_number}">
+        <div class="train-item ${state.selectedTrain === t.train_number ? "selected" : ""}" data-train="${escapeHtml(t.train_number)}">
           <div class="train-row-top">
-            <span class="train-num">${t.train_number}</span>
-            <span class="train-badge ${t.train_type}">${t.train_type} • ${t.operator}</span>
+            <span class="train-num">${escapeHtml(t.train_number)}</span>
+            <span class="train-badge ${escapeHtml(t.train_type)}">${escapeHtml(t.train_type)} • ${escapeHtml(t.operator)}</span>
           </div>
-          <div class="train-route">${t.origin_name} &rarr; ${t.destination_name}</div>
+          <div class="train-route">
+            <span>${escapeHtml(t.origin_name)}</span>
+            <span class="route-arrow" aria-hidden="true">&rarr;</span>
+            <span>${escapeHtml(t.destination_name)}</span>
+          </div>
           <div class="train-meta">
-            <span class="meta-inline">${ICONS.clock} Plecare <strong>${t.departure_time}</strong> &rarr; Sosire ${t.arrival_time}${dur ? `<span class="duration-tag">${dur}</span>` : ""}</span>
+            <span class="train-schedule">
+              ${ICONS.clock}
+              <span class="time-strong">${escapeHtml(t.departure_time)} &rarr; ${escapeHtml(t.arrival_time)}</span>
+              ${dur ? `<span class="duration-tag">${dur}</span>` : ""}
+            </span>
             <span class="meta-inline">${ICONS.route} ${t.distance_km} km • ${t.stops_count} opriri</span>
           </div>
         </div>
@@ -217,7 +303,7 @@ async function loadTrains() {
       selectTrain(data.trains[0].train_number);
     }
   } catch (err) {
-    listEl.innerHTML = `<div class="error-banner">${err.message}</div>`;
+    listEl.innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -251,14 +337,14 @@ async function selectTrain(trainNumber) {
       ${scenarioBanner}
       <div class="pred-hero ${sevClass}">
         <div>
-          <div class="small" style="opacity:0.9">${t.train_number} • ${t.operator} • ${dateLabel}</div>
-          <h2 style="margin:4px 0;color:#fff">${t.origin_name} &rarr; ${t.destination_name}</h2>
-          <div class="small">Plecare ${t.departure_time} | Programată ${t.scheduled_arrival} &rarr; <strong>Estimată ${t.estimated_arrival}</strong></div>
+          <div class="small" style="opacity:0.9">${escapeHtml(t.train_number)} • ${escapeHtml(t.operator)} • ${dateLabel}</div>
+          <h2 style="margin:4px 0;color:#fff">${escapeHtml(t.origin_name)} &rarr; ${escapeHtml(t.destination_name)}</h2>
+          <div class="small tabular-nums">Plecare ${escapeHtml(t.departure_time)} | Programată ${escapeHtml(t.scheduled_arrival)} &rarr; <strong>Estimată ${escapeHtml(t.estimated_arrival)}</strong></div>
         </div>
         <div style="text-align:right">
           <div class="small" style="opacity:0.9">Întârziere estimată</div>
           <div class="pred-delay-big">+${p.delay_minutes} min</div>
-          <div class="small"><strong>${p.severity.label}</strong></div>
+          <div class="small"><strong>${escapeHtml(p.severity.label)}</strong></div>
         </div>
       </div>
 
@@ -273,21 +359,39 @@ async function selectTrain(trainNumber) {
         </div>
         <div class="metric-tile">
           <div class="m-label">Model activ</div>
-          <div class="m-val">${p.model_used}</div>
+          <div class="m-val">${escapeHtml(p.model_used)}</div>
         </div>
       </div>
 
       <div class="weather-box">
         <div class="weather-header">
-          <span class="section-label">${ICONS.cloudSun} Meteo la plecare (${t.origin_name})</span>
-          <span class="small muted">Sursă: ${w.source}</span>
+          <span class="section-label">${ICONS.cloudSun} Meteo la plecare (${escapeHtml(t.origin_name)})</span>
+          <div class="weather-header-meta">
+            <span class="pill pill-light-info">${escapeHtml(w.condition_label)}</span>
+            <span class="small muted">${escapeHtml(w.source)}</span>
+          </div>
         </div>
-        <div class="weather-metrics">
-          <span class="meta-inline">${ICONS.thermometer} <strong>${w.temperature_c}°C</strong> (${w.condition_label})</span>
-          <span class="meta-inline">${ICONS.rain} Precipitații: <strong>${w.precipitation_mm} mm</strong></span>
-          <span class="meta-inline">${ICONS.wind} Vânt: <strong>${w.wind_speed_kmh} km/h</strong></span>
-          <span class="meta-inline">${ICONS.snow} Zăpadă: <strong>${w.snow_cm} cm</strong></span>
-          <span class="meta-inline">${ICONS.eye} Vizibilitate: <strong>${w.visibility_km} km</strong></span>
+        <div class="weather-metrics-grid">
+          <div class="weather-chip">
+            <span class="weather-chip-label">${ICONS.thermometer} Temperatură</span>
+            <span class="weather-chip-val">${w.temperature_c}°C</span>
+          </div>
+          <div class="weather-chip">
+            <span class="weather-chip-label">${ICONS.rain} Precipitații</span>
+            <span class="weather-chip-val">${w.precipitation_mm} mm</span>
+          </div>
+          <div class="weather-chip">
+            <span class="weather-chip-label">${ICONS.wind} Vânt</span>
+            <span class="weather-chip-val">${w.wind_speed_kmh} km/h</span>
+          </div>
+          <div class="weather-chip">
+            <span class="weather-chip-label">${ICONS.snow} Zăpadă</span>
+            <span class="weather-chip-val">${w.snow_cm} cm</span>
+          </div>
+          <div class="weather-chip">
+            <span class="weather-chip-label">${ICONS.eye} Vizibilitate</span>
+            <span class="weather-chip-val">${w.visibility_km} km</span>
+          </div>
         </div>
       </div>
 
@@ -299,12 +403,11 @@ async function selectTrain(trainNumber) {
               const dir = f.direction || "neutral";
               const highCls = dir === "increase" && /ridicat/i.test(f.impact || "") ? " high-impact" : "";
               return `<div class="factor-item dir-${dir}${highCls}">
-                <span class="factor-dot" aria-hidden="true"></span>
-                <div>
-                  <strong>${f.factor}</strong>
-                  <span class="factor-tag">${f.impact}</span>
-                  <div class="small muted" style="margin-top:2px">${f.detail}</div>
+                <div class="factor-body">
+                  <div class="factor-title">${escapeHtml(f.factor)}</div>
+                  <div class="factor-detail">${escapeHtml(f.detail)}</div>
                 </div>
+                <span class="factor-tag">${escapeHtml(f.impact)}</span>
               </div>`;
             })
             .join("")}
@@ -322,11 +425,11 @@ async function selectTrain(trainNumber) {
       <div class="action-row">
         <button class="btn btn-primary" id="btnQuickAlert" type="button">
           ${ICONS.bell}
-          <span>Setează alertă pentru ${t.train_number}</span>
+          <span>Setează alertă pentru ${escapeHtml(t.train_number)}</span>
         </button>
         <button class="btn btn-secondary" id="btnAskAssistant" type="button">
           ${ICONS.chat}
-          <span>Întreabă asistentul despre ${t.train_number}</span>
+          <span>Întreabă asistentul despre ${escapeHtml(t.train_number)}</span>
         </button>
       </div>
     `;
@@ -352,7 +455,7 @@ async function selectTrain(trainNumber) {
       }
     });
   } catch (err) {
-    panel.innerHTML = `<div class="error-banner">${err.message}</div>`;
+    panel.innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -418,6 +521,11 @@ async function loadOperatorDashboard() {
     const etl = data.etl_audit;
     const fb = data.feedback_summary;
 
+    const finalMaeFormatted = fmt2(fm.mae_minutes);
+    const selectedBench = (ml.model_benchmarks || []).find(b => b.model_name === ml.selected_model);
+    const benchDiffers =
+      selectedBench && fmt2(selectedBench.test.mae_minutes) !== finalMaeFormatted;
+
     kpiBox.innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label">Bază de date istorică</div>
@@ -426,17 +534,17 @@ async function loadOperatorDashboard() {
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Eroare medie (Test MAE)</div>
-        <div class="kpi-val" style="color:var(--success)">${fm.mae_minutes} min</div>
-        <div class="kpi-sub">Prag &lt; 5.0 min • R² = ${fm.r2_score}</div>
+        <div class="kpi-val" style="color:var(--success)">${finalMaeFormatted} min</div>
+        <div class="kpi-sub">Prag &lt; 5.0 min • R² = ${fmt2(fm.r2_score)}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Acuratețe estimări</div>
-        <div class="kpi-val" style="color:var(--primary)">${fm.accuracy_within_5min_pct}%</div>
-        <div class="kpi-sub">±5 min • Acuratețe clase: ${fm.accuracy_severity_class_pct}%</div>
+        <div class="kpi-val" style="color:var(--primary)">${fmt1(fm.accuracy_within_5min_pct)}%</div>
+        <div class="kpi-sub">±5 min • Acuratețe clase: ${fmt1(fm.accuracy_severity_class_pct)}%</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Evaluare utilizatori</div>
-        <div class="kpi-val">${fb.avg_overall_rating} / 5</div>
+        <div class="kpi-val">${fmt2(fb.avg_overall_rating)} / 5</div>
         <div class="kpi-sub">${fb.total_responses} răspunsuri anonime GDPR</div>
       </div>
     `;
@@ -445,11 +553,15 @@ async function loadOperatorDashboard() {
       "mlComparisonChart",
       ml.model_benchmarks.map(b => ({
         label: b.model_name,
-        value: b.test.mae_minutes,
+        value: Number(b.test.mae_minutes),
         highlight: b.model_name === ml.selected_model,
       })),
-      { targetLine: 5.0, maxVal: 5.5, unit: " min" }
+      { targetLine: 5.0, maxVal: 5.5, unit: " min", decimals: 2 }
     );
+
+    const retrainNote = benchDiffers
+      ? `<p class="table-note">Notă: Valoarea finală Test MAE (${finalMaeFormatted} min) afișată în sumar provine din re-antrenarea modelului selectat (${escapeHtml(ml.selected_model)}) pe setul extins <code>train + val</code>, în timp ce tabelul de mai sus compară modelele pe split-ul inițial de validare și test.</p>`
+      : "";
 
     document.getElementById("mlBenchmarkTable").innerHTML = `
       <table>
@@ -458,28 +570,41 @@ async function loadOperatorDashboard() {
           ${ml.model_benchmarks
             .map(
               b => `<tr>
-                <td><strong>${b.model_name}</strong>${b.model_name === ml.selected_model ? ' <span class="pill pill-light-ok">Activ</span>' : ""}</td>
-                <td>${b.cv_mae_mean} ± ${b.cv_mae_std}</td>
-                <td><strong>${b.test.mae_minutes} min</strong></td>
-                <td>${b.test.accuracy_within_5min_pct}%</td>
-                <td>${b.test.accuracy_severity_class_pct}%</td>
+                <td><strong>${escapeHtml(b.model_name)}</strong>${b.model_name === ml.selected_model ? ' <span class="pill pill-light-ok">Activ</span>' : ""}</td>
+                <td>${fmt2(b.cv_mae_mean)} ± ${fmt2(b.cv_mae_std)}</td>
+                <td><strong>${fmt2(b.test.mae_minutes)} min</strong></td>
+                <td>${fmt1(b.test.accuracy_within_5min_pct)}%</td>
+                <td>${fmt1(b.test.accuracy_severity_class_pct)}%</td>
               </tr>`
             )
             .join("")}
         </tbody>
       </table>
+      ${retrainNote}
     `;
 
     renderActivePareto();
 
-    document.getElementById("weatherErrorsBox").innerHTML = (ml.error_by_weather || [])
-      .map(
-        w => `<div class="metric-tile">
-          <div class="m-label">${w.regime}</div>
-          <div class="m-val">MAE ${w.mae_minutes} min</div>
-          <div class="small muted">Întârziere medie: ${w.avg_delay} min (${w.trips} curse)</div>
-        </div>`
-      )
+    const weatherErrors = ml.error_by_weather || [];
+    const maxWeatherMae = Math.max(...weatherErrors.map(w => Number(w.mae_minutes) || 0), 5.0);
+    document.getElementById("weatherErrorsBox").innerHTML = weatherErrors
+      .map(w => {
+        const mae = Number(w.mae_minutes) || 0;
+        const pct = Math.min(100, Math.round((mae / maxWeatherMae) * 100));
+        const lvl = mae >= 4.0 ? "lvl-bad" : mae >= 2.8 ? "lvl-warn" : "lvl-ok";
+        return `
+          <div class="weather-err-row">
+            <div class="weather-err-info">
+              <div class="weather-err-name">${escapeHtml(w.regime)}</div>
+              <div class="weather-err-sub">${w.trips} curse • medie +${fmt1(w.avg_delay)} min</div>
+            </div>
+            <div class="weather-err-bar-track" aria-hidden="true">
+              <div class="weather-err-bar-fill ${lvl}" style="width:${pct}%"></div>
+            </div>
+            <div class="weather-err-val">${fmt2(mae)} min</div>
+          </div>
+        `;
+      })
       .join("");
 
     document.getElementById("stationsFlowTable").innerHTML = `
@@ -488,15 +613,24 @@ async function loadOperatorDashboard() {
         <tbody>
           ${data.stations_flow
             .map(s => {
-              const cls = s.congestion_index >= 65 ? "pill-light-bad" : s.congestion_index >= 45 ? "pill-light-warn" : "pill-light-ok";
+              const score = Math.max(0, Math.min(100, Number(s.congestion_index) || 0));
+              const cls = score >= 65 ? "pill-light-bad" : score >= 45 ? "pill-light-warn" : "pill-light-ok";
+              const barLvl = score >= 65 ? "lvl-bad" : score >= 45 ? "lvl-warn" : "lvl-ok";
               return `<tr>
-                <td><strong>${s.name}</strong> (${s.code})</td>
-                <td>${s.region}</td>
+                <td><strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.code)})</td>
+                <td>${escapeHtml(s.region)}</td>
                 <td>${s.daily_passengers.toLocaleString("ro-RO")}</td>
                 <td>${s.platforms}</td>
-                <td><strong>${s.avg_delay_min} min</strong></td>
-                <td><span class="pill ${cls}">${s.congestion_index} / 100</span></td>
-                <td>${s.recommendation}</td>
+                <td><strong>${fmt2(s.avg_delay_min)} min</strong></td>
+                <td>
+                  <div class="congestion-cell">
+                    <span class="pill ${cls}">${fmt1(score)} / 100</span>
+                    <div class="mini-progress" aria-hidden="true">
+                      <div class="mini-progress-fill ${barLvl}" style="width:${score}%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td>${escapeHtml(s.recommendation)}</td>
               </tr>`;
             })
             .join("")}
@@ -511,11 +645,11 @@ async function loadOperatorDashboard() {
           ${data.top_delayed_routes
             .map(
               r => `<tr>
-                <td><strong>${r.route_name}</strong></td>
+                <td><strong>${escapeHtml(r.route_name)}</strong></td>
                 <td>${r.trips_count}</td>
-                <td><strong>${r.avg_delay_min} min</strong></td>
-                <td>${r.max_delay_min} min</td>
-                <td>${r.on_time_pct}%</td>
+                <td><strong>${fmt2(r.avg_delay_min)} min</strong></td>
+                <td>${fmt1(r.max_delay_min)} min</td>
+                <td>${fmt1(r.on_time_pct)}%</td>
               </tr>`
             )
             .join("")}
@@ -532,10 +666,10 @@ async function loadOperatorDashboard() {
           ${data.operator_comparison
             .map(
               o => `<tr>
-                <td><strong>${o.operator}</strong></td>
+                <td><strong>${escapeHtml(o.operator)}</strong></td>
                 <td>${o.trips_count}</td>
-                <td>${o.avg_delay_min} min</td>
-                <td><strong>${o.on_time_pct}%</strong></td>
+                <td>${fmt2(o.avg_delay_min)} min</td>
+                <td><strong>${fmt1(o.on_time_pct)}%</strong></td>
               </tr>`
             )
             .join("")}
@@ -543,7 +677,7 @@ async function loadOperatorDashboard() {
       </table>
     `;
   } catch (err) {
-    kpiBox.innerHTML = `<div class="error-banner" style="grid-column:1/-1">${err.message}</div>`;
+    kpiBox.innerHTML = `<div class="error-banner" style="grid-column:1/-1">${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -564,14 +698,18 @@ async function loadAlertsData() {
 
   const subsEl = document.getElementById("subscriptionsList");
   if (!subData.subscriptions.length) {
-    subsEl.innerHTML = `<p class="muted small">Nu există abonamente active. Selectează un tren mai sus pentru a activa o alertă.</p>`;
+    subsEl.innerHTML = renderEmptyState(
+      ICONS.bellLg,
+      "Niciun abonament activ",
+      "Alege un tren din formularul de mai sus sau folosește un chip de adăugare rapidă pentru a primi alerte."
+    );
   } else {
     subsEl.innerHTML = subData.subscriptions
       .map(
         s => `<div class="sub-card">
           <div>
-            <strong>${s.train_number}</strong> – prag ≥ <strong>${s.threshold_minutes} min</strong>
-            <div class="small muted">${s.label || ""}</div>
+            <strong>${escapeHtml(s.train_number)}</strong> – prag ≥ <strong>${s.threshold_minutes} min</strong>
+            <div class="small muted">${escapeHtml(s.label || "")}</div>
           </div>
           <button class="btn btn-ghost btn-sm" data-del-sub="${s.id}" type="button">Șterge</button>
         </div>`
@@ -588,14 +726,18 @@ async function loadAlertsData() {
 
   const notifsEl = document.getElementById("notificationsList");
   if (!notifData.notifications.length) {
-    notifsEl.innerHTML = `<p class="muted small">Nicio notificare generată încă. Adaugă un abonament și apasă „Verifică live” sau „Simulează viscol”.</p>`;
+    notifsEl.innerHTML = renderEmptyState(
+      ICONS.inboxLg,
+      "Nicio notificare generată",
+      "Adaugă un abonament și apasă „Verifică live” sau testează scenariile Ploaie și Viscol."
+    );
   } else {
     notifsEl.innerHTML = notifData.notifications
       .map(
         n => `<div class="notif-card ${n.is_read ? "" : "unread"}">
           <div>
-            <div><strong>${n.train_number}</strong> <span class="pill pill-light-bad">+${n.predicted_delay_min} min</span></div>
-            <div class="small" style="margin-top:4px">${n.message}</div>
+            <div><strong>${escapeHtml(n.train_number)}</strong> <span class="pill pill-light-bad">+${n.predicted_delay_min} min</span></div>
+            <div class="small" style="margin-top:4px">${escapeHtml(n.message)}</div>
             <div class="small muted" style="margin-top:3px">${new Date(n.created_at).toLocaleString("ro-RO")}</div>
           </div>
         </div>`
@@ -617,6 +759,20 @@ document.getElementById("alertForm").addEventListener("submit", async e => {
   }
 });
 
+document.querySelectorAll("[data-quick-train]").forEach(chip => {
+  chip.addEventListener("click", async () => {
+    const train_number = chip.dataset.quickTrain;
+    const threshold_minutes = Number(chip.dataset.quickThreshold);
+    try {
+      await apiPost("/api/alerts/subscriptions", { train_number, threshold_minutes });
+      showToast(`Alertă adăugată rapid: ${train_number} (≥ ${threshold_minutes} min).`);
+      loadAlertsData();
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+});
+
 document.querySelectorAll("[data-eval-scenario]").forEach(btn => {
   btn.addEventListener("click", async () => {
     const scenario = btn.dataset.evalScenario;
@@ -634,6 +790,49 @@ document.getElementById("btnMarkRead").addEventListener("click", async () => {
 });
 
 // Surse de date live
+function renderSourceKeyValues(source) {
+  const sample = source.sample || {};
+  if (source.id === "source_1_weather" || "temperature_c" in sample) {
+    return `
+      <div class="kv-grid">
+        <div class="kv-item">
+          <div class="kv-key">Temperatură</div>
+          <div class="kv-val">${sample.temperature_c ?? "—"}°C</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-key">Vânt</div>
+          <div class="kv-val">${sample.wind_speed_kmh ?? "—"} km/h</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-key">Precipitații</div>
+          <div class="kv-val">${sample.precipitation_mm ?? "—"} mm</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-key">Condiție meteo</div>
+          <div class="kv-val">${escapeHtml(sample.condition || "—")}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="kv-grid">
+      <div class="kv-item">
+        <div class="kv-key">Seturi găsite</div>
+        <div class="kv-val">${sample.datasets_count ?? "—"}</div>
+      </div>
+      <div class="kv-item">
+        <div class="kv-key">Trenuri catalog</div>
+        <div class="kv-val">${sample.local_catalog_trains ?? "—"}</div>
+      </div>
+      <div class="kv-item kv-item-wide">
+        <div class="kv-key">Set principal</div>
+        <div class="kv-val">${escapeHtml(sample.top_dataset || "Indisponibil")}</div>
+      </div>
+    </div>
+  `;
+}
+
 async function runLiveApiValidation(simulateTimeout) {
   state.liveApiLoaded = true;
   const station = document.getElementById("apiStationSelect").value || "BUC";
@@ -646,28 +845,44 @@ async function runLiveApiValidation(simulateTimeout) {
       ? `<span class="pill pill-light-ok">Surse validate (${data.sources_schema_valid}/${data.sources_configured} conforme)</span>`
       : `<span class="pill pill-light-bad">Validare incompletă</span>`;
 
+    const mechanismPills = (data.resilience_mechanisms || [])
+      .map(m => `<span class="mech-pill">${escapeHtml(formatMechanismLabel(m))}</span>`)
+      .join("");
+
     box.innerHTML = `
-      <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div>${statusPill} ${data.simulate_timeout_mode ? '<span class="pill pill-light-warn">Mod test fallback timeout</span>' : ""}</div>
-        <div class="small muted">Mecanisme active: ${data.resilience_mechanisms.join(" • ")}</div>
+      <div class="sources-meta-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          ${statusPill}
+          ${data.simulate_timeout_mode ? '<span class="pill pill-light-warn">Mod test fallback timeout</span>' : ""}
+        </div>
+        <div class="mechanisms-wrap">
+          <span class="mechanisms-label">Mecanisme active:</span>
+          ${mechanismPills}
+        </div>
       </div>
 
       <div class="grid-2">
         ${data.sources
           .map(
-            s => `<div class="metric-tile" style="padding:14px">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                <strong>${s.name}</strong>
-                <span class="pill ${s.status === "LIVE" ? "pill-light-ok" : "pill-light-warn"}">${s.status}</span>
+            s => `<div class="source-card">
+              <div class="source-card-head">
+                <div>
+                  <div class="source-card-title">${escapeHtml(s.name)}</div>
+                  <div class="small muted" style="margin-top:2px">Provider activ: ${escapeHtml(s.active_provider)}</div>
+                </div>
+                <span class="pill ${s.status === "LIVE" ? "pill-light-ok" : "pill-light-warn"}">${s.status === "LIVE" ? "LIVE" : "Cache Fallback"}</span>
               </div>
-              <div class="small muted" style="margin:6px 0">Provider activ: ${s.active_provider}</div>
-              <pre style="margin:8px 0 0;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;font-size:0.78rem;overflow:auto">${JSON.stringify(s.sample, null, 2)}</pre>
+              ${renderSourceKeyValues(s)}
+              <details class="json-details">
+                <summary>Vezi răspuns JSON</summary>
+                <pre>${escapeHtml(JSON.stringify(s.sample, null, 2))}</pre>
+              </details>
             </div>`
           )
           .join("")}
       </div>
 
-      <h4 style="margin:18px 0 8px">Jurnal recent apeluri externe</h4>
+      <h4 style="margin:20px 0 10px;font-size:0.94rem;color:var(--navy)">Jurnal recent apeluri externe</h4>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Sursă</th><th>Status</th><th>Latență</th><th>Fallback</th><th>Detalii</th></tr></thead>
@@ -675,11 +890,11 @@ async function runLiveApiValidation(simulateTimeout) {
             ${data.recent_logs
               .map(
                 l => `<tr>
-                  <td><strong>${l.source_name}</strong></td>
-                  <td><span class="pill ${l.status === "OK" ? "pill-light-ok" : "pill-light-warn"}">${l.status}</span></td>
+                  <td><strong>${escapeHtml(l.source_name)}</strong></td>
+                  <td><span class="pill ${l.status === "OK" ? "pill-light-ok" : "pill-light-warn"}">${escapeHtml(l.status)}</span></td>
                   <td>${l.latency_ms} ms</td>
                   <td>${l.used_fallback ? "Da (cache local)" : "Nu"}</td>
-                  <td class="small">${l.details || ""}</td>
+                  <td class="small">${escapeHtml(l.details || "")}</td>
                 </tr>`
               )
               .join("")}
@@ -688,19 +903,68 @@ async function runLiveApiValidation(simulateTimeout) {
       </div>
     `;
   } catch (err) {
-    box.innerHTML = `<div class="error-banner">${err.message}</div>`;
+    box.innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
   }
 }
 
 document.getElementById("btnValidateLive").addEventListener("click", () => runLiveApiValidation(false));
 document.getElementById("btnSimulateTimeout").addEventListener("click", () => runLiveApiValidation(true));
 
-// Feedback anonim GDPR
-["Overall", "Accuracy", "Usability"].forEach(key => {
-  const inp = document.getElementById(`fb${key}`);
-  const out = document.getElementById(`val${key}`);
-  inp.addEventListener("input", () => (out.textContent = inp.value));
-});
+// Feedback anonim GDPR – componente interactive 5 stele SVG
+function initStarRatings() {
+  document.querySelectorAll(".star-rating").forEach(group => {
+    const input = document.getElementById(group.dataset.target);
+    const output = document.getElementById(group.dataset.output);
+    let current = Number(input.value) || 5;
+
+    group.innerHTML = "";
+    const buttons = [];
+
+    function paint(displayVal, isHover = false) {
+      buttons.forEach((btn, idx) => {
+        const starNum = idx + 1;
+        const active = starNum <= displayVal;
+        btn.classList.toggle("is-active", !isHover && active);
+        btn.classList.toggle("is-hover", isHover && active);
+        btn.innerHTML = active ? ICONS.starFilled : ICONS.starEmpty;
+        btn.setAttribute("aria-checked", starNum === current ? "true" : "false");
+      });
+      if (output) output.textContent = `${displayVal} / 5`;
+    }
+
+    function setRating(val) {
+      current = Math.max(1, Math.min(5, val));
+      input.value = String(current);
+      paint(current, false);
+    }
+
+    for (let i = 1; i <= 5; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "star-btn";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-label", `${i} din 5 stele`);
+      btn.addEventListener("mouseenter", () => paint(i, true));
+      btn.addEventListener("click", () => setRating(i));
+      btn.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          setRating(Math.min(5, current + 1));
+          buttons[current - 1].focus();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          setRating(Math.max(1, current - 1));
+          buttons[current - 1].focus();
+        }
+      });
+      buttons.push(btn);
+      group.appendChild(btn);
+    }
+
+    group.addEventListener("mouseleave", () => paint(current, false));
+    paint(current, false);
+  });
+}
 
 async function loadFeedbackSummary() {
   const data = await apiGet("/api/feedback");
@@ -709,11 +973,11 @@ async function loadFeedbackSummary() {
     <div class="pred-grid">
       <div class="metric-tile">
         <div class="m-label">Rating general</div>
-        <div class="m-val" style="color:${data.avg_overall_rating >= 4 ? "var(--success)" : "var(--warning)"}">${data.avg_overall_rating} / 5</div>
+        <div class="m-val" style="color:${data.avg_overall_rating >= 4 ? "var(--success)" : "var(--warning)"}">${fmt2(data.avg_overall_rating)} / 5</div>
       </div>
       <div class="metric-tile">
         <div class="m-label">Acuratețe percepută</div>
-        <div class="m-val">${data.avg_accuracy_rating} / 5</div>
+        <div class="m-val">${fmt2(data.avg_accuracy_rating)} / 5</div>
       </div>
       <div class="metric-tile">
         <div class="m-label">Răspunsuri anonime</div>
@@ -724,16 +988,19 @@ async function loadFeedbackSummary() {
       Evaluare medie ≥ 4.0 / 5:
       <span class="pill ${data.target_met ? "pill-light-ok" : "pill-light-warn"}">${data.target_met ? "Confirmat" : "În colectare"}</span>
     </p>
-    <p class="small muted">${data.gdpr_notice}</p>
+    <p class="small muted">${escapeHtml(data.gdpr_notice)}</p>
     <div class="subs-list">
       ${data.recent_feedback
         .map(
           f => `<div class="sub-card" style="display:block">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="rating-inline">${ICONS.star} ${f.rating_overall} / 5</span>
-              <span class="small muted">Profil: ${f.user_profile}</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="rating-inline">
+                ${renderStarsSvg(f.rating_overall)}
+                <span class="tabular-nums">${f.rating_overall} / 5</span>
+              </span>
+              <span class="profile-pill">${escapeHtml(formatProfileLabel(f.user_profile))}</span>
             </div>
-            <div class="small" style="margin-top:4px">${f.comment || "(fără comentariu)"}</div>
+            <div class="small" style="margin-top:6px;color:var(--navy-soft)">${escapeHtml(f.comment || "(fără comentariu)")}</div>
           </div>`
         )
         .join("")}
