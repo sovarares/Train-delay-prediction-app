@@ -121,15 +121,20 @@
         </div>
 
         <div class="search-grid">
-          <div class="field">
-            <label for="originSelect">Gară plecare</label>
-            <select id="originSelect"><option value="">Toate gările</option></select>
+          <div class="route-pair">
+            <div class="field">
+              <label for="originSelect">Gară plecare</label>
+              <select id="originSelect"><option value="">Toate gările</option></select>
+            </div>
+            <button class="btn-swap" id="btnSwapStations" type="button" title="Inversează stațiile" aria-label="Inversează stațiile">
+              &#8644;
+            </button>
+            <div class="field">
+              <label for="destSelect">Gară destinație</label>
+              <select id="destSelect"><option value="">Toate gările</option></select>
+            </div>
           </div>
-          <div class="field">
-            <label for="destSelect">Gară destinație</label>
-            <select id="destSelect"><option value="">Toate gările</option></select>
-          </div>
-          <div class="field">
+          <div class="field field-type">
             <label for="trainTypeSelect">Rang tren</label>
             <select id="trainTypeSelect">
               <option value="">Toate (IC, IR, RE, R)</option>
@@ -143,7 +148,7 @@
             <label for="searchInput">Căutare rapidă</label>
             <input id="searchInput" type="text" placeholder="Ex: IR 1661, Brașov, Softrans..." />
           </div>
-          <div class="field">
+          <div class="field field-date">
             <label for="travelDateInput">Data călătoriei</label>
             <input id="travelDateInput" type="date" />
           </div>
@@ -154,6 +159,9 @@
                 <path d="m21 21-4.3-4.3" />
               </svg>
               <span>Caută trenuri</span>
+            </button>
+            <button class="btn btn-ghost hidden" id="btnResetFilters" type="button" title="Resetează filtrele active">
+              Resetează filtre
             </button>
           </div>
         </div>

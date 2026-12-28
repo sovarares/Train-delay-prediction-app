@@ -41,8 +41,8 @@ OPENAPI_SPEC = {
         "/api/stations": {"get": {"tags": ["Orar Feroviar"], "summary": "Lista gărilor feroviare"}},
         "/api/trains": {"get": {"tags": ["Orar Feroviar"], "summary": "Căutare trenuri după rută sau filtru"}},
         "/api/predict": {
-            "get": {"tags": ["Predicție ML"], "summary": "Estimare întârziere pentru un tren (GET)"},
-            "post": {"tags": ["Predicție ML"], "summary": "Estimare întârziere cu parametri avansați (POST)"},
+            "get": {"tags": ["Predicție ML"], "summary": "Estimare întârziere pentru un tren"},
+            "post": {"tags": ["Predicție ML"], "summary": "Estimare întârziere cu parametri avansați"},
         },
         "/api/external/validate": {
             "get": {"tags": ["Surse de Date Live"], "summary": "Verificare conectivitate surse publice externe"}

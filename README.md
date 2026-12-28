@@ -84,7 +84,7 @@ python pipeline/03_train_evaluate_ml.py
 Ce produce fiecare etapă:
 
 1. `pipeline/01_extract_data.py` – generează/colectează setul brut (`data/raw_trips.csv`, > 5.700 înregistrări cu parametri meteo și anomalii controlate pentru validarea ETL).
-2. `pipeline/02_etl_clean_load.py` – elimină duplicatele și outlierii, impută valorile lipsă, încarcă cele 5.587 curse curate în `data/rail_delay.db` și salvează raportul de audit în `data/etl_audit_report.json`.
+2. `pipeline/02_etl_clean_load.py` – elimină duplicatele și outlierii, impută valorile lipsă, încarcă cele 5.635 curse curate în `data/rail_delay.db` și salvează raportul de audit în `data/etl_audit_report.json`.
 3. `pipeline/03_train_evaluate_ml.py` – calculează trăsăturile derivate, compară 4 modele (Regresie Liniară, Random Forest, MLP, XGBoost) cu 5-fold CV și split train/validation/test, salvează cel mai bun model în `models/best_model.joblib` și exportă metricile + analiza Pareto în `models/evaluation_report.json`.
 
 ## 5. Rularea celor 5 teste automate de integrare
@@ -138,7 +138,7 @@ Train-delay-prediction-app/
 │   ├── charts.js                  # Grafice SVG (comparație ML, Pareto, profil orar)
 │   └── chatbot.js                 # Widget conversațional
 ├── models/
-│   ├── best_model.joblib          # Modelul ML selectat (XGBoost)
+│   ├── best_model.joblib          # Modelul ML selectat (MLP)
 │   └── evaluation_report.json     # Metrici comparative și analiză Pareto
 ├── pipeline/
 │   ├── 01_extract_data.py         # Colectare / generare set istoric + meteo
@@ -157,9 +157,9 @@ Train-delay-prediction-app/
 
 | Obiectiv / Milestone | Activități | Cerință | Rezultat în implementare |
 | :--- | :--- | :--- | :--- |
-| **M1 – Bază de date** | D, E, F | >= 5.000 curse curate (fără duplicate, NaN sau outlieri) + meteo | `data/rail_delay.db`: **5.587 curse curate**, 0 valori lipsă, distribuție realistă pe vreme normală (49,4% La timp, 31,5% Moderată, 19,1% Mare) |
+| **M1 – Bază de date** | D, E, F | >= 5.000 curse curate (fără duplicate, NaN sau outlieri) + meteo | `data/rail_delay.db`: **5.635 curse curate**, 0 valori lipsă, distribuție realistă pe vreme normală (50,4% La timp, 32,0% Moderată, 17,7% Mare) |
 | **M2 – Integrare date live** | K, L | >= 2 API-uri publice, contract OpenAPI, retry și cache local | `Open-Meteo` (backup `wttr.in`) + `data.gov.ro` CKAN în `backend/core/external_apis.py`, documentație Swagger la `/docs` |
-| **M3 – Model ML validat** | G, H, I, J | Test MAE < 5 min, acuratețe >= 80%, modele baseline + avansate, Pareto | **XGBoost** selectat dintre Regresie Liniară, Random Forest, MLP și XGBoost (5-fold CV): **Test MAE = 1,359 min**, **Acc ±5 min = 98,93%**, **Acc clase = 87,84%**, Pareto pe rute și ore |
+| **M3 – Model ML validat** | G, H, I, J | Test MAE < 5 min, acuratețe >= 80%, modele baseline + avansate, Pareto | **MLP** selectat dintre Regresie Liniară, Random Forest, MLP și XGBoost (5-fold CV): **Test MAE = 2,443 min**, **R² = 0,8938**, **Acc ±5 min = 89,83%**, **Acc clase = 84,04%**, Pareto pe rute și ore |
 | **M4 – Aplicație completă** | M, N, O, P, Q | Web responsive (pasageri + operatori), alerte, chatbot, Docker | `frontend/` (Pasageri, Analiză & Operatori, Alerte, Surse de Date, Feedback), chatbot local conectat la ML, `Dockerfile` și `docker-compose.yml` |
 | **M5 – Validare și feedback** | R, S, T, U | 5 teste automate de integrare + chestionar anonim GDPR (>= 4/5) | `tests/test_integration_5.py` (**5/5 PASS** cu `pytest` și `unittest`) + formular anonim GDPR (medie >= 4,0/5, fără date personale) |
 

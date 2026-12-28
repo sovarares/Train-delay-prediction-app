@@ -52,22 +52,59 @@ def _estimate_arrival_time(scheduled_arrival: str, delay_min: float) -> str:
         return scheduled_arrival
 
 
-def _get_recent_train_delay(train_number: str, db_path: Optional[Path] = None) -> float:
+def _get_recent_history(
+    train_number: str,
+    limit: int = 7,
+    db_path: Optional[Path] = None,
+) -> List[Dict[str, Any]]:
+    """Returnează ultimele `limit` curse din BD pentru tren, ordonate cronologic."""
     with db_session(db_path) as conn:
-        row = conn.execute(
+        rows = conn.execute(
             """
-            SELECT AVG(delay_minutes) AS avg_d
-            FROM (
-                SELECT delay_minutes FROM historical_trips
-                WHERE train_number = ?
-                ORDER BY trip_date DESC LIMIT 5
-            )
+            SELECT trip_date, delay_minutes
+            FROM historical_trips
+            WHERE train_number = ?
+            ORDER BY trip_date DESC
+            LIMIT ?
+            """,
+            (train_number, limit),
+        ).fetchall()
+    history = [
+        {
+            "trip_date": str(r["trip_date"]),
+            "delay_minutes": round(float(r["delay_minutes"]), 1),
+        }
+        for r in reversed(rows)
+    ]
+    return history
+
+
+def _get_recent_train_delay(train_number: str, db_path: Optional[Path] = None) -> float:
+    """Calculează întârzierea recentă tipică pe ultimele 10 curse (mediana fără zile cu meteo extrem)."""
+    with db_session(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT delay_minutes, precipitation_mm, snow_cm, wind_speed_kmh, temperature_c
+            FROM historical_trips
+            WHERE train_number = ?
+            ORDER BY trip_date DESC
+            LIMIT 10
             """,
             (train_number,),
-        ).fetchone()
-    if row and row["avg_d"] is not None:
-        return round(float(row["avg_d"]), 1)
-    return 3.0
+        ).fetchall()
+    if not rows:
+        return 3.0
+
+    normal_delays = [
+        float(r["delay_minutes"])
+        for r in rows
+        if float(r["snow_cm"]) < 0.5
+        and float(r["precipitation_mm"]) < 5.0
+        and float(r["wind_speed_kmh"]) < 35.0
+        and -7.0 <= float(r["temperature_c"]) <= 33.0
+    ]
+    sample = normal_delays if len(normal_delays) >= 3 else [float(r["delay_minutes"]) for r in rows]
+    return round(float(np.median(sample)), 1)
 
 
 def _build_explanations(
@@ -75,57 +112,125 @@ def _build_explanations(
     weather: Dict[str, Any],
     dep_hour: int,
     prev_delay: float,
+    predicted_delay: float,
 ) -> List[Dict[str, str]]:
-    factors = []
-    if weather["snow_cm"] >= 1.0:
+    factors: List[Dict[str, str]] = []
+    has_severe_weather = False
+
+    if float(weather["snow_cm"]) >= 1.0:
+        has_severe_weather = True
         factors.append({
             "factor": "Ninsoare sau polei pe traseu",
             "impact": "Ridicat",
+            "direction": "increase",
             "detail": f"Strat/ninsoare {weather['snow_cm']} cm la {weather['temperature_c']}°C.",
         })
-    if weather["precipitation_mm"] >= 4.0:
+    if float(weather["precipitation_mm"]) >= 4.0:
+        has_severe_weather = True
         factors.append({
-            "factor": "Precipitații active",
+            "factor": "Precipitații active la plecare",
             "impact": "Mediu-Ridicat",
+            "direction": "increase",
             "detail": f"Ploaie de {weather['precipitation_mm']} mm/h în zona gării de plecare.",
         })
-    if weather["wind_speed_kmh"] >= 35.0:
+    if float(weather["wind_speed_kmh"]) >= 35.0:
+        has_severe_weather = True
         factors.append({
             "factor": "Vânt puternic",
             "impact": "Mediu",
+            "direction": "increase",
             "detail": f"Rafale de {weather['wind_speed_kmh']} km/h pot impune restricții de viteză.",
         })
-    if weather["temperature_c"] > 33.0 or weather["temperature_c"] < -7.0:
-        label = "Caniculă extremă (restricții șină)" if weather["temperature_c"] > 33.0 else "Ger accentuat"
+    if float(weather["temperature_c"]) > 33.0 or float(weather["temperature_c"]) < -7.0:
+        has_severe_weather = True
+        label = "Caniculă extremă (restricții șină)" if float(weather["temperature_c"]) > 33.0 else "Ger accentuat"
         factors.append({
             "factor": label,
             "impact": "Ridicat",
+            "direction": "increase",
             "detail": f"Temperatură măsurată: {weather['temperature_c']}°C.",
         })
+
+    if not has_severe_weather:
+        factors.append({
+            "factor": "Condiții meteo favorabile la plecare – fără restricții",
+            "impact": "Favorabil",
+            "direction": "decrease",
+            "detail": (
+                f"{weather['condition_label']} ({weather['temperature_c']}°C, "
+                f"vânt {weather['wind_speed_kmh']} km/h) – fără penalizare meteo."
+            ),
+        })
+
+    # Factor operațional: opriri și distanță / profil coridor
+    stops = int(train["stops_count"])
+    dist_km = int(train["distance_km"])
+    if stops >= 12:
+        factors.append({
+            "factor": f"Număr ridicat de opriri ({stops} stații)",
+            "impact": "Mediu" if stops >= 15 else "Scăzut-Mediu",
+            "direction": "increase",
+            "detail": f"Pe distanța de {dist_km} km, opririle dese cresc riscul de acumulare a minutelor.",
+        })
+    elif dist_km >= 380 or float(train["corridor_risk"]) >= 1.25:
+        factors.append({
+            "factor": "Distanță lungă / coridor cu risc istoric",
+            "impact": "Mediu",
+            "direction": "increase",
+            "detail": f"Rută de {dist_km} km cu {stops} opriri pe o magistrală cu trafic complex.",
+        })
+    else:
+        factors.append({
+            "factor": f"Traseu direct cu opriri reduse ({stops} stații)",
+            "impact": "Favorabil",
+            "direction": "decrease",
+            "detail": f"Distanță moderată ({dist_km} km, rang {train['train_type']}) cu risc redus de acumulare.",
+        })
+
+    # Factor temporal: interval orar
     if 6 <= dep_hour <= 9 or 16 <= dep_hour <= 19:
         factors.append({
             "factor": "Interval orar de vârf",
             "impact": "Mediu",
+            "direction": "increase",
             "detail": f"Plecare la ora {train['departure_time']} – trafic intens pe magistrală.",
         })
-    if train["distance_km"] >= 400 or train["corridor_risk"] >= 1.25:
+    else:
         factors.append({
-            "factor": "Distanță lungă / coridor cu risc istoric",
-            "impact": "Mediu",
-            "detail": f"Rută de {int(train['distance_km'])} km cu {train['stops_count']} opriri.",
+            "factor": "Interval orar în afara vârfului",
+            "impact": "Neutru",
+            "direction": "neutral",
+            "detail": f"Plecare la ora {train['departure_time']} – trafic feroviar echilibrat pe secție.",
         })
+
+    # Factor istoric recent (mediana normală pe ultimele 10 curse, coerentă cu predicția)
     if prev_delay >= 8.0:
         factors.append({
-            "factor": "Istoric recent de întârzieri",
+            "factor": "Istoric recent pe rută cu întârzieri recurente",
             "impact": "Mediu",
-            "detail": f"Media ultimelor 5 curse pe {train['train_number']} a fost {prev_delay} min.",
+            "direction": "increase",
+            "detail": f"Mediana ultimelor 10 curse normale pe {train['train_number']} este {prev_delay} min.",
         })
-    if not factors:
+    elif prev_delay >= 4.0:
         factors.append({
-            "factor": "Condiții optime de circulație",
-            "impact": "Scăzut",
-            "detail": f"Vreme favorabilă ({weather['condition_label']}) și coridor stabil.",
+            "factor": "Istoric recent pe rută",
+            "impact": "Neutru",
+            "direction": "neutral",
+            "detail": f"În condiții normale, {train['train_number']} are o mediană de {prev_delay} min (ultimele 10 curse).",
         })
+    else:
+        factors.append({
+            "factor": "Istoric recent stabil pe rută",
+            "impact": "Favorabil",
+            "direction": "decrease",
+            "detail": f"În condiții normale, mediana ultimelor 10 curse pe {train['train_number']} este {prev_delay} min.",
+        })
+
+    if predicted_delay > 5.0:
+        priority = {"increase": 0, "neutral": 1, "decrease": 2}
+    else:
+        priority = {"decrease": 0, "neutral": 1, "increase": 2}
+    factors.sort(key=lambda item: priority.get(item["direction"], 1))
     return factors[:4]
 
 
@@ -162,6 +267,7 @@ def predict_train_delay(
     is_weekend = 1 if dow >= 5 else 0
     is_rush = 1 if (6 <= dep_hour <= 9 or 16 <= dep_hour <= 19) else 0
     prev_delay = _get_recent_train_delay(train["train_number"], db_path)
+    recent_history = _get_recent_history(train["train_number"], limit=7, db_path=db_path)
 
     weather_sev_idx = (
         0.55 * float(weather["precipitation_mm"])
@@ -241,5 +347,6 @@ def predict_train_delay(
             "visibility_km": weather["visibility_km"],
             "condition_label": weather["condition_label"],
         },
-        "contributing_factors": _build_explanations(train, weather, dep_hour, prev_delay),
+        "contributing_factors": _build_explanations(train, weather, dep_hour, prev_delay, predicted_delay),
+        "recent_history": recent_history,
     }

@@ -83,4 +83,11 @@
     e.preventDefault();
     sendChat(input.value);
   });
+
+  window.askRailAssistant = function askRailAssistant(question) {
+    openChat();
+    if (question && question.trim()) {
+      sendChat(question.trim());
+    }
+  };
 })();

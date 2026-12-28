@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-28T14:01:44.836220+00:00",
-  "raw_records": 5762,
+  "generated_at": "2026-12-28T14:22:48.397722+00:00",
+  "raw_records": 5810,
   "duplicates_removed": 140,
   "outliers_removed": 35,
-  "missing_values_imputed": 95,
+  "missing_values_imputed": 92,
   "remaining_missing_values": 0,
-  "clean_records_loaded": 5587,
+  "clean_records_loaded": 5635,
   "target_min_records": 5000,
   "validation_passed": true,
   "delay_summary": {
-    "mean_min": 14.94,
-    "median_min": 8.3,
-    "p90_min": 41.04,
+    "mean_min": 12.54,
+    "median_min": 7.6,
+    "p90_min": 28.76,
     "max_min": 110.0
   },
   "severity_counts": {
-    "La timp": 2005,
-    "Moderată": 1830,
-    "Mare": 1752
+    "La timp": 2069,
+    "Moderată": 1915,
+    "Mare": 1651
   },
   "normal_weather_distribution_pct": {
-    "La timp": 49.4,
-    "Moderată": 31.5,
-    "Mare": 19.1
+    "La timp": 50.4,
+    "Moderată": 32.0,
+    "Mare": 17.7
   }
 }

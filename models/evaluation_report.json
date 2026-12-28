@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-28T14:05:17.492512+00:00",
+  "generated_at": "2026-12-28T14:23:09.625609+00:00",
   "dataset_splits": {
-    "total_trips": 5587,
-    "train_size": 3909,
-    "validation_size": 839,
-    "test_size": 839
+    "total_trips": 5635,
+    "train_size": 3943,
+    "validation_size": 846,
+    "test_size": 846
   },
-  "selected_model": "XGBoost",
+  "selected_model": "MLP",
   "final_test_metrics": {
-    "mae_minutes": 1.359,
-    "rmse_minutes": 1.784,
-    "r2_score": 0.989,
-    "accuracy_within_5min_pct": 98.93,
-    "accuracy_severity_class_pct": 87.84
+    "mae_minutes": 2.443,
+    "rmse_minutes": 4.243,
+    "r2_score": 0.8938,
+    "accuracy_within_5min_pct": 89.83,
+    "accuracy_severity_class_pct": 84.04
   },
   "targets": {
     "max_mae_minutes": 5.0,
@@ -23,246 +23,246 @@
     {
       "model_name": "Regresie Liniară",
       "stage": "baseline",
-      "cv_mae_mean": 1.736,
-      "cv_mae_std": 0.033,
+      "cv_mae_mean": 2.685,
+      "cv_mae_std": 0.096,
       "validation": {
-        "mae_minutes": 1.745,
-        "rmse_minutes": 2.375,
-        "r2_score": 0.9821,
-        "accuracy_within_5min_pct": 96.42,
-        "accuracy_severity_class_pct": 87.25
+        "mae_minutes": 2.623,
+        "rmse_minutes": 4.516,
+        "r2_score": 0.8972,
+        "accuracy_within_5min_pct": 88.3,
+        "accuracy_severity_class_pct": 83.22
       },
       "test": {
-        "mae_minutes": 1.79,
-        "rmse_minutes": 2.302,
-        "r2_score": 0.9816,
-        "accuracy_within_5min_pct": 97.38,
-        "accuracy_severity_class_pct": 83.43
+        "mae_minutes": 2.548,
+        "rmse_minutes": 4.344,
+        "r2_score": 0.8887,
+        "accuracy_within_5min_pct": 88.77,
+        "accuracy_severity_class_pct": 83.45
       }
     },
     {
       "model_name": "Random Forest",
       "stage": "baseline",
-      "cv_mae_mean": 1.617,
-      "cv_mae_std": 0.074,
+      "cv_mae_mean": 2.679,
+      "cv_mae_std": 0.081,
       "validation": {
-        "mae_minutes": 1.569,
-        "rmse_minutes": 2.281,
-        "r2_score": 0.9835,
-        "accuracy_within_5min_pct": 97.14,
-        "accuracy_severity_class_pct": 87.72
+        "mae_minutes": 2.65,
+        "rmse_minutes": 4.683,
+        "r2_score": 0.8894,
+        "accuracy_within_5min_pct": 89.13,
+        "accuracy_severity_class_pct": 82.39
       },
       "test": {
-        "mae_minutes": 1.497,
-        "rmse_minutes": 2.025,
-        "r2_score": 0.9858,
-        "accuracy_within_5min_pct": 97.97,
-        "accuracy_severity_class_pct": 87.01
+        "mae_minutes": 2.532,
+        "rmse_minutes": 4.428,
+        "r2_score": 0.8844,
+        "accuracy_within_5min_pct": 89.13,
+        "accuracy_severity_class_pct": 82.86
       }
     },
     {
       "model_name": "MLP",
       "stage": "advanced",
-      "cv_mae_mean": 1.413,
-      "cv_mae_std": 0.057,
+      "cv_mae_mean": 2.589,
+      "cv_mae_std": 0.124,
       "validation": {
-        "mae_minutes": 1.415,
-        "rmse_minutes": 1.809,
-        "r2_score": 0.9896,
-        "accuracy_within_5min_pct": 98.93,
-        "accuracy_severity_class_pct": 88.08
+        "mae_minutes": 2.473,
+        "rmse_minutes": 4.358,
+        "r2_score": 0.9042,
+        "accuracy_within_5min_pct": 90.43,
+        "accuracy_severity_class_pct": 81.68
       },
       "test": {
-        "mae_minutes": 1.424,
-        "rmse_minutes": 1.823,
-        "r2_score": 0.9885,
-        "accuracy_within_5min_pct": 99.17,
-        "accuracy_severity_class_pct": 87.01
+        "mae_minutes": 2.38,
+        "rmse_minutes": 4.262,
+        "r2_score": 0.8929,
+        "accuracy_within_5min_pct": 90.66,
+        "accuracy_severity_class_pct": 84.63
       }
     },
     {
       "model_name": "XGBoost",
       "stage": "advanced",
-      "cv_mae_mean": 1.415,
-      "cv_mae_std": 0.079,
+      "cv_mae_mean": 2.554,
+      "cv_mae_std": 0.08,
       "validation": {
-        "mae_minutes": 1.385,
-        "rmse_minutes": 1.88,
-        "r2_score": 0.9888,
-        "accuracy_within_5min_pct": 98.45,
-        "accuracy_severity_class_pct": 88.44
+        "mae_minutes": 2.623,
+        "rmse_minutes": 4.603,
+        "r2_score": 0.8932,
+        "accuracy_within_5min_pct": 89.48,
+        "accuracy_severity_class_pct": 81.21
       },
       "test": {
-        "mae_minutes": 1.364,
-        "rmse_minutes": 1.827,
-        "r2_score": 0.9884,
-        "accuracy_within_5min_pct": 98.69,
-        "accuracy_severity_class_pct": 87.49
+        "mae_minutes": 2.413,
+        "rmse_minutes": 4.235,
+        "r2_score": 0.8942,
+        "accuracy_within_5min_pct": 90.54,
+        "accuracy_severity_class_pct": 82.51
       }
     }
   ],
   "pareto_by_route": [
     {
-      "group": "BUC -> BV",
-      "trips": 102,
-      "mae_minutes": 1.2,
-      "avg_actual_delay": 6.31,
-      "error_share_pct": 10.7,
-      "cumulative_pct": 10.7
+      "group": "BV -> BUC",
+      "trips": 91,
+      "mae_minutes": 2.69,
+      "avg_actual_delay": 6.17,
+      "error_share_pct": 11.8,
+      "cumulative_pct": 11.8
     },
     {
-      "group": "BV -> BUC",
-      "trips": 95,
-      "mae_minutes": 1.14,
-      "avg_actual_delay": 7.52,
-      "error_share_pct": 9.5,
-      "cumulative_pct": 20.2
+      "group": "BUC -> BV",
+      "trips": 102,
+      "mae_minutes": 1.99,
+      "avg_actual_delay": 6.75,
+      "error_share_pct": 9.8,
+      "cumulative_pct": 21.6
     },
     {
       "group": "BUC -> CT",
-      "trips": 46,
-      "mae_minutes": 1.49,
-      "avg_actual_delay": 9.6,
-      "error_share_pct": 6.0,
-      "cumulative_pct": 26.2
-    },
-    {
-      "group": "CJ -> BUC",
-      "trips": 28,
-      "mae_minutes": 1.69,
-      "avg_actual_delay": 19.69,
-      "error_share_pct": 4.2,
-      "cumulative_pct": 30.4
-    },
-    {
-      "group": "BUC -> IS",
-      "trips": 34,
-      "mae_minutes": 1.27,
-      "avg_actual_delay": 16.81,
-      "error_share_pct": 3.8,
-      "cumulative_pct": 34.2
+      "trips": 51,
+      "mae_minutes": 2.51,
+      "avg_actual_delay": 12.99,
+      "error_share_pct": 6.2,
+      "cumulative_pct": 27.8
     },
     {
       "group": "BUC -> DJ",
-      "trips": 26,
-      "mae_minutes": 1.55,
-      "avg_actual_delay": 9.35,
-      "error_share_pct": 3.5,
-      "cumulative_pct": 37.7
-    },
-    {
-      "group": "BC -> SV",
-      "trips": 26,
-      "mae_minutes": 1.5,
-      "avg_actual_delay": 7.77,
-      "error_share_pct": 3.4,
-      "cumulative_pct": 41.1
-    },
-    {
-      "group": "GL -> BUC",
       "trips": 27,
-      "mae_minutes": 1.44,
-      "avg_actual_delay": 7.91,
-      "error_share_pct": 3.4,
-      "cumulative_pct": 44.5
+      "mae_minutes": 3.67,
+      "avg_actual_delay": 7.66,
+      "error_share_pct": 4.8,
+      "cumulative_pct": 32.6
+    },
+    {
+      "group": "BUC -> BC",
+      "trips": 24,
+      "mae_minutes": 3.45,
+      "avg_actual_delay": 7.64,
+      "error_share_pct": 4.0,
+      "cumulative_pct": 36.6
+    },
+    {
+      "group": "IS -> TM",
+      "trips": 25,
+      "mae_minutes": 3.27,
+      "avg_actual_delay": 38.29,
+      "error_share_pct": 4.0,
+      "cumulative_pct": 40.6
+    },
+    {
+      "group": "BUC -> IS",
+      "trips": 26,
+      "mae_minutes": 2.9,
+      "avg_actual_delay": 15.1,
+      "error_share_pct": 3.7,
+      "cumulative_pct": 44.2
+    },
+    {
+      "group": "CT -> BUC",
+      "trips": 26,
+      "mae_minutes": 2.8,
+      "avg_actual_delay": 6.64,
+      "error_share_pct": 3.5,
+      "cumulative_pct": 47.7
     }
   ],
   "pareto_by_hour": [
     {
       "group": "06:00-06:59",
-      "trips": 150,
-      "mae_minutes": 1.52,
-      "avg_actual_delay": 15.23,
-      "error_share_pct": 20.0,
-      "cumulative_pct": 20.0
+      "trips": 125,
+      "mae_minutes": 2.89,
+      "avg_actual_delay": 13.97,
+      "error_share_pct": 17.5,
+      "cumulative_pct": 17.5
     },
     {
       "group": "07:00-07:59",
-      "trips": 99,
-      "mae_minutes": 1.29,
-      "avg_actual_delay": 9.14,
-      "error_share_pct": 11.2,
-      "cumulative_pct": 31.2
+      "trips": 95,
+      "mae_minutes": 2.21,
+      "avg_actual_delay": 7.38,
+      "error_share_pct": 10.1,
+      "cumulative_pct": 27.6
+    },
+    {
+      "group": "15:00-15:59",
+      "trips": 58,
+      "mae_minutes": 3.43,
+      "avg_actual_delay": 7.52,
+      "error_share_pct": 9.6,
+      "cumulative_pct": 37.2
     },
     {
       "group": "17:00-17:59",
-      "trips": 69,
-      "mae_minutes": 1.39,
-      "avg_actual_delay": 9.56,
-      "error_share_pct": 8.4,
-      "cumulative_pct": 39.6
-    },
-    {
-      "group": "14:00-14:59",
-      "trips": 69,
-      "mae_minutes": 1.17,
-      "avg_actual_delay": 11.63,
+      "trips": 66,
+      "mae_minutes": 2.22,
+      "avg_actual_delay": 8.56,
       "error_share_pct": 7.1,
-      "cumulative_pct": 46.6
-    },
-    {
-      "group": "05:00-05:59",
-      "trips": 45,
-      "mae_minutes": 1.45,
-      "avg_actual_delay": 13.94,
-      "error_share_pct": 5.7,
-      "cumulative_pct": 52.3
-    },
-    {
-      "group": "18:00-18:59",
-      "trips": 57,
-      "mae_minutes": 1.14,
-      "avg_actual_delay": 27.14,
-      "error_share_pct": 5.7,
-      "cumulative_pct": 58.0
+      "cumulative_pct": 44.3
     },
     {
       "group": "09:00-09:59",
-      "trips": 43,
-      "mae_minutes": 1.51,
-      "avg_actual_delay": 31.21,
-      "error_share_pct": 5.7,
-      "cumulative_pct": 63.8
+      "trips": 48,
+      "mae_minutes": 3.01,
+      "avg_actual_delay": 25.22,
+      "error_share_pct": 7.0,
+      "cumulative_pct": 51.3
+    },
+    {
+      "group": "11:00-11:59",
+      "trips": 47,
+      "mae_minutes": 3.06,
+      "avg_actual_delay": 7.46,
+      "error_share_pct": 7.0,
+      "cumulative_pct": 58.3
+    },
+    {
+      "group": "14:00-14:59",
+      "trips": 61,
+      "mae_minutes": 2.09,
+      "avg_actual_delay": 9.61,
+      "error_share_pct": 6.2,
+      "cumulative_pct": 64.5
     },
     {
       "group": "10:00-10:59",
-      "trips": 42,
-      "mae_minutes": 1.5,
-      "avg_actual_delay": 19.37,
-      "error_share_pct": 5.5,
-      "cumulative_pct": 69.3
+      "trips": 49,
+      "mae_minutes": 2.55,
+      "avg_actual_delay": 17.11,
+      "error_share_pct": 6.1,
+      "cumulative_pct": 70.5
     }
   ],
   "error_by_weather": [
     {
       "regime": "Ninsoare",
       "trips": 77,
-      "mae_minutes": 2.27,
-      "avg_delay": 33.49
+      "mae_minutes": 4.58,
+      "avg_delay": 27.87
     },
     {
       "regime": "Ploaie moderată/intensă",
-      "trips": 104,
-      "mae_minutes": 1.48,
-      "avg_delay": 23.31
-    },
-    {
-      "regime": "Temperaturi extreme",
-      "trips": 61,
-      "mae_minutes": 1.25,
-      "avg_delay": 20.08
+      "trips": 94,
+      "mae_minutes": 3.84,
+      "avg_delay": 21.56
     },
     {
       "regime": "Vânt puternic",
-      "trips": 11,
-      "mae_minutes": 1.23,
-      "avg_delay": 18.79
+      "trips": 10,
+      "mae_minutes": 3.6,
+      "avg_delay": 15.89
+    },
+    {
+      "regime": "Temperaturi extreme",
+      "trips": 47,
+      "mae_minutes": 2.35,
+      "avg_delay": 14.51
     },
     {
       "regime": "Vreme favorabilă",
-      "trips": 586,
-      "mae_minutes": 1.23,
-      "avg_delay": 10.35
+      "trips": 618,
+      "mae_minutes": 1.95,
+      "avg_delay": 8.04
     }
   ]
 }

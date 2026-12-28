@@ -13,7 +13,33 @@ const ICONS = {
   bell: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
   star: `<svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   alert: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  chat: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  trend: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
 };
+
+const RO_MONTHS_SHORT = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sep.", "oct.", "nov.", "dec."];
+
+function formatDateRo(isoDate) {
+  if (!isoDate) return "";
+  const parts = String(isoDate).split("-");
+  if (parts.length !== 3) return isoDate;
+  const year = Number(parts[0]);
+  const monthIdx = Number(parts[1]) - 1;
+  const day = Number(parts[2]);
+  return `${day} ${RO_MONTHS_SHORT[monthIdx] || parts[1]} ${year}`;
+}
+
+function formatDuration(depTime, arrTime) {
+  if (!depTime || !arrTime) return "";
+  const [dh, dm] = depTime.split(":").map(Number);
+  const [ah, am] = arrTime.split(":").map(Number);
+  if ([dh, dm, ah, am].some(Number.isNaN)) return "";
+  let mins = ah * 60 + am - (dh * 60 + dm);
+  if (mins <= 0) mins += 24 * 60;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+}
 
 const SCENARIO_LABELS = {
   normal: "Vreme live / normală",
@@ -64,23 +90,24 @@ async function apiDelete(url) {
 }
 
 // Navigare între tab-uri
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const target = btn.dataset.tab;
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      b.classList.remove("active");
-      b.setAttribute("aria-selected", "false");
-    });
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    btn.setAttribute("aria-selected", "true");
-    document.getElementById(`tab-${target}`).classList.add("active");
-
-    if (target === "operators" && !state.operatorLoaded) loadOperatorDashboard();
-    if (target === "liveapi" && !state.liveApiLoaded) runLiveApiValidation(false);
-    if (target === "alerts") loadAlertsData();
-    if (target === "feedback") loadFeedbackSummary();
+function activateTab(target) {
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    const isTarget = b.dataset.tab === target;
+    b.classList.toggle("active", isTarget);
+    b.setAttribute("aria-selected", isTarget ? "true" : "false");
   });
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  const panel = document.getElementById(`tab-${target}`);
+  if (panel) panel.classList.add("active");
+
+  if (target === "operators" && !state.operatorLoaded) loadOperatorDashboard();
+  if (target === "liveapi" && !state.liveApiLoaded) runLiveApiValidation(false);
+  if (target === "alerts") loadAlertsData();
+  if (target === "feedback") loadFeedbackSummary();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => activateTab(btn.dataset.tab));
 });
 
 // Inițializare aplicație
@@ -90,11 +117,17 @@ async function initApp() {
 
   try {
     const [health, stData] = await Promise.all([apiGet("/api/health"), apiGet("/api/stations")]);
-    document.getElementById("headerBadges").innerHTML = `
-      <span class="pill pill-success">MAE ${health.ml_mae_minutes} min</span>
-      <span class="pill pill-success">Acuratețe ${health.ml_accuracy_pct}%</span>
-      <span class="pill pill-info">${health.database_clean_trips.toLocaleString("ro-RO")} curse în BD</span>
+    const maeTxt = health.ml_mae_minutes != null ? Number(health.ml_mae_minutes).toFixed(1) : "—";
+    const accTxt = health.ml_accuracy_pct != null ? Number(health.ml_accuracy_pct).toFixed(1) : "—";
+    const badgesEl = document.getElementById("headerBadges");
+    badgesEl.innerHTML = `
+      <button type="button" class="pill pill-success pill-btn" title="Deschide Analiză &amp; Operatori">MAE ${maeTxt} min</button>
+      <button type="button" class="pill pill-success pill-btn" title="Deschide Analiză &amp; Operatori">Acuratețe ${accTxt}%</button>
+      <button type="button" class="pill pill-info pill-btn" title="Deschide Analiză &amp; Operatori">${health.database_clean_trips.toLocaleString("ro-RO")} curse în BD</button>
     `;
+    badgesEl.querySelectorAll(".pill-btn").forEach(el => {
+      el.addEventListener("click", () => activateTab("operators"));
+    });
 
     state.stations = stData.stations;
     const origSel = document.getElementById("originSelect");
@@ -114,8 +147,19 @@ async function initApp() {
   }
 }
 
+function updateResetFiltersVisibility() {
+  const hasActive = Boolean(
+    document.getElementById("originSelect").value ||
+    document.getElementById("destSelect").value ||
+    document.getElementById("trainTypeSelect").value ||
+    document.getElementById("searchInput").value.trim()
+  );
+  document.getElementById("btnResetFilters").classList.toggle("hidden", !hasActive);
+}
+
 // Pasageri: listă trenuri și predicție ML
 async function loadTrains() {
+  updateResetFiltersVisibility();
   const params = new URLSearchParams();
   const origin = document.getElementById("originSelect").value;
   const dest = document.getElementById("destSelect").value;
@@ -147,7 +191,9 @@ async function loadTrains() {
     }
 
     listEl.innerHTML = data.trains
-      .map(t => `
+      .map(t => {
+        const dur = formatDuration(t.departure_time, t.arrival_time);
+        return `
         <div class="train-item ${state.selectedTrain === t.train_number ? "selected" : ""}" data-train="${t.train_number}">
           <div class="train-row-top">
             <span class="train-num">${t.train_number}</span>
@@ -155,11 +201,12 @@ async function loadTrains() {
           </div>
           <div class="train-route">${t.origin_name} &rarr; ${t.destination_name}</div>
           <div class="train-meta">
-            <span class="meta-inline">${ICONS.clock} Plecare <strong>${t.departure_time}</strong> &rarr; Sosire ${t.arrival_time}</span>
+            <span class="meta-inline">${ICONS.clock} Plecare <strong>${t.departure_time}</strong> &rarr; Sosire ${t.arrival_time}${dur ? `<span class="duration-tag">${dur}</span>` : ""}</span>
             <span class="meta-inline">${ICONS.route} ${t.distance_km} km • ${t.stops_count} opriri</span>
           </div>
         </div>
-      `)
+      `;
+      })
       .join("");
 
     listEl.querySelectorAll(".train-item").forEach(el => {
@@ -197,11 +244,14 @@ async function selectTrain(trainNumber) {
       ? `<div class="scenario-alert">${ICONS.alert}<span>Scenariu simulat activ: ${SCENARIO_LABELS[scenario] || scenario}</span></div>`
       : "";
 
+    const sevClass = `severity-${p.severity.code || "on_time"}`;
+    const dateLabel = formatDateRo(res.travel_date);
+
     panel.innerHTML = `
       ${scenarioBanner}
-      <div class="pred-hero" style="background:${p.severity.color}">
+      <div class="pred-hero ${sevClass}">
         <div>
-          <div class="small" style="opacity:0.9">${t.train_number} • ${t.operator} • ${res.travel_date}</div>
+          <div class="small" style="opacity:0.9">${t.train_number} • ${t.operator} • ${dateLabel}</div>
           <h2 style="margin:4px 0;color:#fff">${t.origin_name} &rarr; ${t.destination_name}</h2>
           <div class="small">Plecare ${t.departure_time} | Programată ${t.scheduled_arrival} &rarr; <strong>Estimată ${t.estimated_arrival}</strong></div>
         </div>
@@ -245,9 +295,28 @@ async function selectTrain(trainNumber) {
         <span class="section-label">${ICONS.sliders} Factori explicabili ai predicției</span>
         <div class="factors-list">
           ${res.contributing_factors
-            .map(f => `<div class="factor-item"><strong>${f.factor}</strong> <span class="muted">(${f.impact})</span> – ${f.detail}</div>`)
+            .map(f => {
+              const dir = f.direction || "neutral";
+              const highCls = dir === "increase" && /ridicat/i.test(f.impact || "") ? " high-impact" : "";
+              return `<div class="factor-item dir-${dir}${highCls}">
+                <span class="factor-dot" aria-hidden="true"></span>
+                <div>
+                  <strong>${f.factor}</strong>
+                  <span class="factor-tag">${f.impact}</span>
+                  <div class="small muted" style="margin-top:2px">${f.detail}</div>
+                </div>
+              </div>`;
+            })
             .join("")}
         </div>
+      </div>
+
+      <div class="history-box">
+        <div class="history-header">
+          <span class="section-label">${ICONS.trend} Evoluție recentă pe acest tren (ultimele 7 curse)</span>
+          <span class="small muted">Întârzieri înregistrate în BD</span>
+        </div>
+        <div id="recentHistoryChart" class="history-chart-wrap"></div>
       </div>
 
       <div class="action-row">
@@ -255,8 +324,14 @@ async function selectTrain(trainNumber) {
           ${ICONS.bell}
           <span>Setează alertă pentru ${t.train_number}</span>
         </button>
+        <button class="btn btn-secondary" id="btnAskAssistant" type="button">
+          ${ICONS.chat}
+          <span>Întreabă asistentul despre ${t.train_number}</span>
+        </button>
       </div>
     `;
+
+    renderRecentHistoryChart("recentHistoryChart", res.recent_history || []);
 
     document.getElementById("btnQuickAlert").addEventListener("click", async () => {
       try {
@@ -270,15 +345,37 @@ async function selectTrain(trainNumber) {
         showToast(err.message);
       }
     });
+
+    document.getElementById("btnAskAssistant").addEventListener("click", () => {
+      if (typeof window.askRailAssistant === "function") {
+        window.askRailAssistant(`Cât întârzie ${t.train_number}?`);
+      }
+    });
   } catch (err) {
     panel.innerHTML = `<div class="error-banner">${err.message}</div>`;
   }
 }
 
 document.getElementById("btnSearchTrains").addEventListener("click", loadTrains);
+document.getElementById("btnSwapStations").addEventListener("click", () => {
+  const origSel = document.getElementById("originSelect");
+  const destSel = document.getElementById("destSelect");
+  const tmp = origSel.value;
+  origSel.value = destSel.value;
+  destSel.value = tmp;
+  loadTrains();
+});
+document.getElementById("btnResetFilters").addEventListener("click", () => {
+  document.getElementById("originSelect").value = "";
+  document.getElementById("destSelect").value = "";
+  document.getElementById("trainTypeSelect").value = "";
+  document.getElementById("searchInput").value = "";
+  loadTrains();
+});
 document.getElementById("originSelect").addEventListener("change", loadTrains);
 document.getElementById("destSelect").addEventListener("change", loadTrains);
 document.getElementById("trainTypeSelect").addEventListener("change", loadTrains);
+document.getElementById("searchInput").addEventListener("input", updateResetFiltersVisibility);
 document.getElementById("scenarioSelect").addEventListener("change", () => {
   const val = document.getElementById("scenarioSelect").value;
   if (val !== "normal") showToast(`Scenariu activat: ${SCENARIO_LABELS[val] || val}`);

@@ -1,6 +1,6 @@
 """API REST FastAPI pentru predicția întârzierilor feroviare și analiza operațională."""
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -67,6 +67,87 @@ class FeedbackRequest(BaseModel):
     comment: Optional[str] = Field(None, max_length=400, description="Observații opționale (anonime)")
 
 
+class HealthResponse(BaseModel):
+    status: str = Field(..., examples=["ok"])
+    server: str = Field(..., examples=["fastapi"])
+    project: Dict[str, Any]
+    database_clean_trips: int = Field(..., description="Numărul total de curse curate din SQLite", examples=[5635])
+    ml_model: Optional[str] = Field(None, description="Modelul ML selectat", examples=["XGBoost"])
+    ml_mae_minutes: Optional[float] = Field(None, description="Eroarea medie absolută pe setul de test (minute)", examples=[2.35])
+    ml_accuracy_pct: Optional[float] = Field(None, description="Acuratețea estimărilor în toleranța ±5 minute (%)", examples=[91.4])
+
+
+class SeverityInfo(BaseModel):
+    label: str = Field(..., examples=["La timp"])
+    code: str = Field(..., description="on_time | moderate | severe", examples=["on_time"])
+    color: str = Field(..., examples=["#15803d"])
+
+
+class TrainSummary(BaseModel):
+    train_number: str = Field(..., examples=["IR 1631"])
+    train_type: str = Field(..., examples=["IR"])
+    operator: str = Field(..., examples=["CFR Călători"])
+    origin_code: str = Field(..., examples=["BUC"])
+    origin_name: str = Field(..., examples=["București Nord"])
+    destination_code: str = Field(..., examples=["BV"])
+    destination_name: str = Field(..., examples=["Brașov"])
+    departure_time: str = Field(..., examples=["07:45"])
+    scheduled_arrival: str = Field(..., examples=["10:15"])
+    estimated_arrival: str = Field(..., examples=["10:19"])
+    distance_km: float = Field(..., examples=[166.0])
+    stops_count: int = Field(..., examples=[5])
+
+
+class PredictionMetrics(BaseModel):
+    delay_minutes: float = Field(..., description="Întârzierea estimată în minute", examples=[3.8])
+    confidence_interval_min: List[float] = Field(..., description="Interval de încredere [min, max] în minute", examples=[[1.5, 6.1]])
+    probability_delay_gt5_pct: float = Field(..., description="Probabilitatea estimată ca întârzierea să depășească 5 minute (%)", examples=[37.2])
+    severity: SeverityInfo
+    model_used: str = Field(..., examples=["XGBoost"])
+    model_mae_minutes: float = Field(..., examples=[2.35])
+    model_accuracy_pct: float = Field(..., examples=[91.4])
+
+
+class WeatherInfo(BaseModel):
+    station_code: str = Field(..., examples=["BUC"])
+    source: str = Field(..., examples=["Open-Meteo Live"])
+    temperature_c: float = Field(..., examples=[8.4])
+    precipitation_mm: float = Field(..., examples=[0.0])
+    wind_speed_kmh: float = Field(..., examples=[9.5])
+    snow_cm: float = Field(..., examples=[0.0])
+    visibility_km: float = Field(..., examples=[10.0])
+    condition_label: str = Field(..., examples=["Cer senin / parțial noros"])
+
+
+class ContributingFactor(BaseModel):
+    factor: str = Field(..., examples=["Condiții meteo favorabile la plecare – fără restricții"])
+    impact: str = Field(..., examples=["Favorabil"])
+    direction: str = Field(..., description="increase | decrease | neutral", examples=["decrease"])
+    detail: str = Field(..., examples=["Cer senin (8.4°C, vânt 9.5 km/h) – fără penalizare meteo."])
+
+
+class RecentTripPoint(BaseModel):
+    trip_date: str = Field(..., description="Data cursei (YYYY-MM-DD)", examples=["2026-12-23"])
+    delay_minutes: float = Field(..., description="Întârzierea înregistrată (minute)", examples=[3.2])
+
+
+class PredictResponse(BaseModel):
+    train: TrainSummary
+    travel_date: str = Field(..., examples=["2026-12-28"])
+    prediction: PredictionMetrics
+    weather: WeatherInfo
+    contributing_factors: List[ContributingFactor]
+    recent_history: List[RecentTripPoint] = Field(default_factory=list, description="Ultimele 7 curse din baza de date pentru acest tren")
+
+
+class ChatResponse(BaseModel):
+    reply: str = Field(..., description="Răspunsul asistentului în format Markdown", examples=["**IR 1661** (CFR Călători): întârziere estimată +6.4 min."])
+    intent: str = Field(..., description="Intenția detectată", examples=["train_prediction"])
+    suggestions: List[str] = Field(default_factory=list, description="Întrebări sugerate pentru continuare")
+    train_number: Optional[str] = Field(None, examples=["IR 1661"])
+    data: Optional[PredictResponse] = Field(None, description="Obiectul complet de predicție atunci când întrebarea vizează un tren")
+
+
 def create_app() -> FastAPI:
     init_db()
 
@@ -92,6 +173,7 @@ def create_app() -> FastAPI:
         tags=["Sistem"],
         summary="Starea sistemului și metrici generale",
         description="Returnează starea serverului, numărul de curse curate din SQLite și performanța modelului ML activ.",
+        response_model=HealthResponse,
     )
     def api_health():
         hist = get_historical_stats()
@@ -133,8 +215,9 @@ def create_app() -> FastAPI:
     @app.get(
         "/api/predict",
         tags=["Predicție ML"],
-        summary="Estimare întârziere pentru un tren (GET)",
-        description="Calculează întârzierea estimată în minute, intervalul de încredere, vremea la plecare și factorii explicabili.",
+        summary="Estimare întârziere pentru un tren",
+        description="Calculează întârzierea estimată în minute, intervalul de încredere, vremea la plecare, factorii explicabili și istoricul recent.",
+        response_model=PredictResponse,
     )
     def api_predict_get(
         train_number: str = Query(..., description="Numărul trenului, ex. IR 1661"),
@@ -150,8 +233,9 @@ def create_app() -> FastAPI:
     @app.post(
         "/api/predict",
         tags=["Predicție ML"],
-        summary="Estimare întârziere cu parametri avansați (POST)",
+        summary="Estimare întârziere cu parametri avansați",
         description="Calculează predicția ML acceptând un scenariu predefinit sau un set personalizat de parametri meteo.",
+        response_model=PredictResponse,
     )
     def api_predict_post(body: PredictRequest):
         try:
@@ -246,6 +330,7 @@ def create_app() -> FastAPI:
         tags=["Chatbot"],
         summary="Interogare asistent conversațional",
         description="Răspunde în limba română la întrebări despre trenuri, rute, acuratețea modelului ML, alerte și surse de date.",
+        response_model=ChatResponse,
     )
     def api_chat(body: ChatRequest):
         return answer_chat_message(body.message)

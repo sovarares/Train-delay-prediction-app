@@ -100,3 +100,51 @@ function renderHourlyChart(containerId, hourlyData) {
   svg += `</svg>`;
   el.innerHTML = svg;
 }
+
+function renderRecentHistoryChart(containerId, historyItems) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!historyItems || !historyItems.length) {
+    el.innerHTML = `<p class="muted small" style="margin:6px 0 0">Nu există suficiente curse recente pentru acest tren.</p>`;
+    return;
+  }
+
+  const roMonths = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sep.", "oct.", "nov.", "dec."];
+  const shortDate = iso => {
+    const p = String(iso || "").split("-");
+    if (p.length !== 3) return iso;
+    return `${Number(p[2])} ${roMonths[Number(p[1]) - 1] || p[1]}`;
+  };
+
+  const width = 480;
+  const height = 144;
+  const padL = 32, padR = 54, padT = 20, padB = 28;
+  const chartW = width - padL - padR;
+  const chartH = height - padT - padB;
+  const maxVal = Math.max(...historyItems.map(i => Number(i.delay_minutes) || 0), 8) * 1.18;
+  const step = chartW / historyItems.length;
+  const barW = Math.min(34, step * 0.56);
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Evoluția recentă a întârzierilor">`;
+  svg += `<line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#cbd5e1" stroke-width="1"/>`;
+
+  // Linia pragului de 5 minute
+  const y5 = padT + chartH - (5.0 / maxVal) * chartH;
+  svg += `<line x1="${padL}" y1="${y5}" x2="${padL + chartW}" y2="${y5}" stroke="#64748b" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+  svg += `<text x="${padL + chartW + 5}" y="${y5 + 3}" font-size="9.5" fill="#64748b" font-weight="600">Prag 5m</text>`;
+
+  historyItems.forEach((item, idx) => {
+    const val = Number(item.delay_minutes) || 0;
+    const cx = padL + idx * step + step / 2;
+    const bh = Math.max(3, (val / maxVal) * chartH);
+    const by = padT + chartH - bh;
+    const fill = val <= 5.0 ? "#16a34a" : val <= 15.0 ? "#d97706" : "#dc2626";
+    svg += `<rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="${fill}" opacity="0.88">`;
+    svg += `<title>${shortDate(item.trip_date)}: +${val.toFixed(1)} min</title></rect>`;
+    svg += `<text x="${cx}" y="${Math.max(11, by - 4)}" text-anchor="middle" font-size="9.5" fill="#0f172a" font-weight="700">+${val.toFixed(1)}m</text>`;
+    svg += `<text x="${cx}" y="${padT + chartH + 15}" text-anchor="middle" font-size="9.5" fill="#475569">${shortDate(item.trip_date)}</text>`;
+  });
+
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}

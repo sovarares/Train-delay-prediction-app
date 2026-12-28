@@ -152,7 +152,7 @@ def extract_raw_dataset(seed: int = 42) -> Path:
 
             # Calibrare realistă pentru rețeaua feroviară din România:
             # Pe vreme normală: ~45-55% la timp (<=5 min), ~25-35% moderată (6-15 min), ~15-20% mare (>15 min).
-            type_base = {"IC": 0.2, "IR": 0.7, "RE": 0.5, "R": 0.9}.get(train["train_type"], 0.7)
+            type_base = {"IC": 0.1, "IR": 0.5, "RE": 0.4, "R": 0.7}.get(train["train_type"], 0.5)
             operator_factor = {
                 "CFR Călători": 1.0,
                 "Softrans": 0.58,
@@ -161,7 +161,7 @@ def extract_raw_dataset(seed: int = 42) -> Path:
             }.get(train["operator"], 1.0)
 
             dist_over = max(0.0, (train["distance_km"] - 210.0) / 100.0)
-            distance_effect = (dist_over ** 1.48) * 1.85 * (train["corridor_risk"] ** 1.75)
+            distance_effect = (dist_over ** 1.24) * 1.52 * (train["corridor_risk"] ** 1.50)
             stops_effect = max(0, train["stops_count"] - 8) * 0.08
             rush_effect = 1.5 if is_rush else 0.0
             weekend_effect = 1.2 if dow in (4, 6) else (-0.6 if dow == 5 else 0.0)
@@ -186,8 +186,12 @@ def extract_raw_dataset(seed: int = 42) -> Path:
             prev_delay = prev_delay_by_train[train["train_number"]]
             carryover_effect = 0.14 * min(prev_delay, 25.0)
 
-            # Componentă aleatoare moderată pentru variația operațională zilnică
-            noise = rng.normal(0.0, 1.5)
+            # Componentă aleatoare realistă pentru variația operațională zilnică
+            # + ~4.5% incidente feroviare neprevăzute aleatorii (+11 până la +22 min, independente de meteo:
+            # restricții temporare de viteză, defecțiuni macaz/semnalizare, așteptare corespondențe)
+            op_sigma = 1.15 + 0.14 * weather_effect
+            noise = rng.normal(0.0, op_sigma)
+            incident_delay = float(rng.uniform(11.0, 22.0)) if rng.random() < 0.045 else 0.0
             raw_delay = (
                 (type_base + distance_effect + stops_effect) * operator_factor
                 + rush_effect
@@ -195,6 +199,7 @@ def extract_raw_dataset(seed: int = 42) -> Path:
                 + weather_effect
                 + carryover_effect
                 + noise
+                + incident_delay
             )
             delay_min = round(float(max(0.0, min(110.0, raw_delay))), 1)
             prev_delay_by_train[train["train_number"]] = delay_min
